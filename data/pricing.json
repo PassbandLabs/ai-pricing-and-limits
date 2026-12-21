@@ -1,0 +1,567 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-21",
+  "maintainer": "Passband Labs",
+  "currency": "USD",
+  "token_price_unit": "per_1m_tokens",
+  "providers": [
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "sources": [
+        {
+          "url": "https://developers.openai.com/api/docs/pricing",
+          "covers": ["api"]
+        },
+        {
+          "url": "https://learn.chatgpt.com/docs/pricing",
+          "covers": ["consumer"]
+        }
+      ],
+      "consumer_plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "product": "ChatGPT",
+          "price": { "usd": 0, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "go",
+          "name": "Go",
+          "product": "ChatGPT",
+          "price": { "usd": 8, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "plus",
+          "name": "Plus",
+          "product": "ChatGPT",
+          "price": { "usd": 20, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "product": "ChatGPT",
+          "price": { "usd_min": 100, "usd_max": 500, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "business",
+          "name": "Business",
+          "product": "ChatGPT",
+          "price": { "usd_min": 20, "usd_max": 25, "period": "month", "unit": "seat" },
+          "verification": "verified"
+        }
+      ],
+      "api_models": [
+        {
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra",
+          "input_usd_per_1m": 8,
+          "output_usd_per_1m": 40,
+          "verification": "verified"
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "name": "GPT-6.2 Sol",
+          "input_usd_per_1m": 2,
+          "output_usd_per_1m": 10,
+          "verification": "verified"
+        },
+        {
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "input_usd_per_1m": 0.1,
+          "output_usd_per_1m": 0.5,
+          "verification": "verified"
+        }
+      ],
+      "other_rates": [],
+      "limits": {
+        "short_context_tokens_max": 272000,
+        "context_note": "Short context is at or below 272K tokens (272,000). Context above 272K uses the long-context multiplier."
+      },
+      "modifiers": [
+        {
+          "id": "long-context",
+          "label": "Long context",
+          "applies_when": "context_tokens > 272000",
+          "input_multiplier": 2,
+          "output_multiplier": 1.5,
+          "verification": "verified"
+        },
+        {
+          "id": "batch",
+          "label": "Batch",
+          "discount_fraction": 0.5,
+          "note": "50% off. This snapshot does not split the discount between input and output.",
+          "verification": "verified"
+        },
+        {
+          "id": "cached-input",
+          "label": "Cached input",
+          "discount_fraction": 0.95,
+          "applies_to": ["cached_input"],
+          "verification": "verified"
+        }
+      ],
+      "deltas": []
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "sources": [
+        {
+          "url": "https://claude.com/pricing",
+          "covers": ["consumer", "limits"]
+        }
+      ],
+      "consumer_plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "product": "Claude",
+          "price": { "usd": 0, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "product": "Claude",
+          "price": {
+            "usd": 20,
+            "usd_monthly_billed_annually": 17,
+            "period": "month"
+          },
+          "verification": "verified"
+        },
+        {
+          "id": "max",
+          "name": "Max",
+          "product": "Claude",
+          "price": { "usd": 100, "period": "month" },
+          "includes": {
+            "usage_multiplier": 5,
+            "usage_multiplier_vs": "pro",
+            "api_credits_usd_per_month": 100
+          },
+          "verification": "verified"
+        },
+        {
+          "id": "ultra",
+          "name": "Ultra",
+          "product": "Claude",
+          "price": { "usd": 200, "period": "month" },
+          "includes": {
+            "usage_multiplier": 10,
+            "usage_multiplier_vs": "pro",
+            "usage_window": "week",
+            "five_hour_limit": false,
+            "api_credits_usd_per_month": 200
+          },
+          "verification": "verified"
+        },
+        {
+          "id": "team",
+          "name": "Team",
+          "product": "Claude",
+          "price": { "usd_min": 20, "usd_max": 125, "period": "month" },
+          "verification": "verified"
+        }
+      ],
+      "api_models": [],
+      "other_rates": [],
+      "limits": {
+        "context_tokens_max": 1000000,
+        "context_note": "Up to 1M tokens."
+      },
+      "modifiers": [],
+      "deltas": [],
+      "notes": "Per-model API token rates are not part of this snapshot. Max and Ultra include monthly API credits on the consumer plans above."
+    },
+    {
+      "id": "google",
+      "name": "Google Gemini",
+      "sources": [
+        {
+          "url": "https://ai.google.dev/gemini-api/docs/pricing",
+          "covers": ["api", "limits"]
+        }
+      ],
+      "consumer_plans": [],
+      "api_models": [
+        {
+          "id": "gemini-4-carbon",
+          "name": "Gemini 4 Carbon",
+          "input_usd_per_1m": 4,
+          "output_usd_per_1m": 20,
+          "verification": "verified"
+        },
+        {
+          "id": "neon",
+          "name": "Neon",
+          "input_usd_per_1m": 3,
+          "output_usd_per_1m": 15,
+          "verification": "verified"
+        },
+        {
+          "id": "helium",
+          "name": "Helium",
+          "input_usd_per_1m": 1.5,
+          "output_usd_per_1m": 7.5,
+          "verification": "verified"
+        },
+        {
+          "id": "hydrogen",
+          "name": "Hydrogen",
+          "input_usd_per_1m": 1.5,
+          "output_usd_per_1m": 7.5,
+          "verification": "verified"
+        }
+      ],
+      "other_rates": [],
+      "limits": {
+        "context_tokens_max": 1000000,
+        "context_note": "1M tokens."
+      },
+      "modifiers": [
+        {
+          "id": "batch",
+          "label": "Batch",
+          "discount_fraction": 0.5,
+          "note": "50% off. This snapshot does not split the discount between input and output.",
+          "verification": "verified"
+        },
+        {
+          "id": "flex",
+          "label": "Flex",
+          "discount_fraction": 0.5,
+          "note": "50% off. This snapshot does not split the discount between input and output.",
+          "verification": "verified"
+        },
+        {
+          "id": "priority",
+          "label": "Priority",
+          "multiplier": 1.8,
+          "note": "1.8x. This snapshot does not split the multiplier between input and output.",
+          "verification": "verified"
+        },
+        {
+          "id": "cache-read",
+          "label": "Cache read",
+          "discount_fraction": 0.95,
+          "applies_to": ["cached_input"],
+          "note": "95% discount on cache reads. Stated with the scheduled cache-write change; this snapshot does not give the read discount its own effective date.",
+          "verification": "verified"
+        }
+      ],
+      "deltas": [
+        {
+          "id": "cache-write-price",
+          "status": "scheduled",
+          "effective_on": "2027-01-12",
+          "multiplier": 1.25,
+          "applies_to": ["cache_write"],
+          "summary": "Cache writes are priced at 1.25x starting 2027-01-12.",
+          "verification": "verified"
+        }
+      ],
+      "notes": "API prices only. Consumer subscriptions are not part of this snapshot."
+    },
+    {
+      "id": "xai",
+      "name": "xAI",
+      "sources": [
+        {
+          "url": "https://docs.x.ai/docs/models",
+          "covers": ["api", "consumer", "limits"]
+        }
+      ],
+      "consumer_plans": [
+        {
+          "id": "consumer",
+          "name": "Consumer",
+          "product": "Grok",
+          "price": { "usd_min": 0, "usd_max": 200, "period": "month" },
+          "verification": "verified",
+          "notes": "Published as a $0–$200 per month range, without separate tier names in this snapshot."
+        }
+      ],
+      "api_models": [
+        {
+          "id": "grok-4.7",
+          "name": "Grok 4.7",
+          "input_usd_per_1m": 2,
+          "output_usd_per_1m": 6,
+          "context_tokens": 500000,
+          "verification": "verified"
+        }
+      ],
+      "other_rates": [
+        {
+          "id": "voice-sts",
+          "name": "Voice STS",
+          "usd": 0.08,
+          "unit": "minute",
+          "verification": "verified"
+        }
+      ],
+      "limits": {
+        "context_tokens_max": 500000,
+        "context_note": "500K tokens on Grok 4.7."
+      },
+      "modifiers": [],
+      "deltas": []
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "sources": [
+        {
+          "url": "https://www.perplexity.ai/hub/pricing",
+          "covers": ["consumer"]
+        }
+      ],
+      "consumer_plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "product": "Perplexity",
+          "price": { "usd": 0, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "product": "Perplexity",
+          "price": {
+            "usd_monthly_billed_annually": 17,
+            "period": "month",
+            "billing": "annual"
+          },
+          "verification": "verified"
+        },
+        {
+          "id": "max",
+          "name": "Max",
+          "product": "Perplexity",
+          "price": {
+            "usd_monthly_billed_annually": 167,
+            "period": "month",
+            "billing": "annual"
+          },
+          "verification": "verified"
+        }
+      ],
+      "api_models": [],
+      "other_rates": [],
+      "limits": {},
+      "modifiers": [],
+      "deltas": [],
+      "notes": "Pro and Max are the monthly price when billed annually. Month-to-month rates are not in this snapshot. Per-token API rates are not in this snapshot."
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "sources": [
+        {
+          "url": "https://www.cursor.com/pricing",
+          "covers": ["consumer"]
+        }
+      ],
+      "consumer_plans": [
+        {
+          "id": "hobby",
+          "name": "Hobby",
+          "product": "Cursor",
+          "price": { "usd": 0, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "product": "Cursor",
+          "price": null,
+          "verification": "verify_on_next_sync"
+        },
+        {
+          "id": "ultra",
+          "name": "Ultra",
+          "product": "Cursor",
+          "price": null,
+          "verification": "verify_on_next_sync"
+        },
+        {
+          "id": "business",
+          "name": "Business",
+          "product": "Cursor",
+          "price": null,
+          "verification": "verify_on_next_sync"
+        }
+      ],
+      "api_models": [],
+      "other_rates": [],
+      "limits": {},
+      "modifiers": [],
+      "deltas": [],
+      "notes": "Hobby is $0. Exact rates for Pro, Ultra, and Business are verify_on_next_sync."
+    },
+    {
+      "id": "github-copilot",
+      "name": "GitHub Copilot",
+      "sources": [
+        {
+          "url": "https://github.com/features/copilot/plans",
+          "covers": ["consumer"]
+        }
+      ],
+      "consumer_plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "product": "GitHub Copilot",
+          "price": { "usd": 0, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "product": "GitHub Copilot",
+          "price": { "usd": 10, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "pro-plus",
+          "name": "Pro+",
+          "product": "GitHub Copilot",
+          "price": { "usd": 39, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "max",
+          "name": "Max",
+          "product": "GitHub Copilot",
+          "price": { "usd": 100, "period": "month" },
+          "verification": "verified"
+        }
+      ],
+      "api_models": [],
+      "other_rates": [],
+      "limits": {},
+      "modifiers": [],
+      "deltas": [
+        {
+          "id": "copilot-fusion-promo",
+          "status": "active",
+          "effective_through": "2026-12-31",
+          "discount_fraction": 0.3,
+          "summary": "Copilot Fusion is 30% off through 2026-12-31.",
+          "verification": "verified"
+        }
+      ]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "sources": [
+        {
+          "url": "https://www.notion.com/pricing",
+          "covers": ["consumer", "limits"]
+        }
+      ],
+      "consumer_plans": [
+        {
+          "id": "free",
+          "name": "Free",
+          "product": "Notion",
+          "price": { "usd": 0, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "plus",
+          "name": "Plus",
+          "product": "Notion",
+          "price": { "usd": 10, "period": "month" },
+          "verification": "verified"
+        },
+        {
+          "id": "business",
+          "name": "Business",
+          "product": "Notion",
+          "price": { "usd": 20, "period": "month", "unit": "seat" },
+          "includes": {
+            "standard_ai_credits_per_seat_month": 1500,
+            "select_ai_credits_per_seat_month": 500
+          },
+          "verification": "verified"
+        },
+        {
+          "id": "enterprise",
+          "name": "Enterprise",
+          "product": "Notion",
+          "price": { "label": "custom" },
+          "verification": "verified"
+        }
+      ],
+      "api_models": [],
+      "other_rates": [],
+      "limits": {
+        "context_note": "Business includes 1,500 Standard AI credits and 500 Select AI credits per seat per month."
+      },
+      "modifiers": [],
+      "deltas": []
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "sources": [
+        {
+          "url": "https://openrouter.ai/models",
+          "covers": ["api"]
+        }
+      ],
+      "consumer_plans": [
+        {
+          "id": "payg",
+          "name": "Pay as you go",
+          "product": "OpenRouter",
+          "price": { "label": "pass_through" },
+          "verification": "verified"
+        }
+      ],
+      "api_models": [
+        {
+          "id": "gemini-helium",
+          "name": "Gemini Helium",
+          "input_usd_per_1m": 1.5,
+          "output_usd_per_1m": 7.5,
+          "role": "pass_through_benchmark",
+          "verification": "verified"
+        },
+        {
+          "id": "mistral-5-flash",
+          "name": "Mistral 5 Flash",
+          "input_usd_per_1m": 0.084,
+          "output_usd_per_1m": 0.24,
+          "role": "pass_through_benchmark",
+          "verification": "verified"
+        },
+        {
+          "id": "intellect-4",
+          "name": "INTELLECT-4",
+          "input_usd_per_1m": 0.1,
+          "output_usd_per_1m": 0.4,
+          "role": "pass_through_benchmark",
+          "verification": "verified"
+        }
+      ],
+      "other_rates": [],
+      "limits": {},
+      "modifiers": [],
+      "deltas": [],
+      "notes": "Rates are pay-as-you-go pass-through benchmarks from the model catalog. They are not a complete price list and not a separate OpenRouter fee schedule. Gemini Helium is listed at the same $1.50 / $7.50 per 1M rate as Helium under Google Gemini."
+    }
+  ]
+}
