@@ -1,0 +1,48 @@
+{
+  "project": "acme-ai-backend",
+  "max_monthly_usd": 4500,
+  "block_long_context_cliff": true,
+  "allowed_models": [
+    "gpt-6.3-astra",
+    "gpt-6.2-sol",
+    "gpt-6-luna",
+    "gemini-4-carbon",
+    "gemini-4-neon",
+    "gemini-4-helium",
+    "grok-4.7"
+  ],
+  "workloads": [
+    {
+      "name": "pr-review-agent",
+      "model": "gpt-6.3-astra",
+      "monthly_requests": 1200,
+      "avg_input_tokens": 120000,
+      "avg_output_tokens": 4500,
+      "cache_hit_rate": 0.55,
+      "cache_write_rate": 0.15,
+      "use_batch": true,
+      "max_workload_usd": 1200
+    },
+    {
+      "name": "knowledge-base-qa",
+      "model": "gemini-4-carbon",
+      "monthly_requests": 15000,
+      "avg_input_tokens": 40000,
+      "avg_output_tokens": 1200,
+      "cache_hit_rate": 0.7,
+      "cache_write_rate": 0.15,
+      "use_batch": false,
+      "max_workload_usd": 1500
+    },
+    {
+      "name": "classification-router",
+      "model": "gpt-6-luna",
+      "monthly_requests": 250000,
+      "avg_input_tokens": 1800,
+      "avg_output_tokens": 120,
+      "cache_hit_rate": 0.2,
+      "use_batch": false,
+      "max_workload_usd": 150
+    }
+  ]
+}

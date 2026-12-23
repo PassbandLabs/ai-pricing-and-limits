@@ -1,0 +1,26 @@
+name: 'Passband AI Cost Guardrail'
+description: 'Catches LLM budget overruns, >272K long-context cliffs, unapproved models, and upcoming provider price changes in CI.'
+author: 'Passband Labs'
+branding:
+  icon: 'dollar-sign'
+  color: 'blue'
+inputs:
+  budget-file:
+    description: 'Path to passband.budget.json declaring LLM workloads and budget caps'
+    required: false
+    default: 'passband.budget.json'
+  today:
+    description: 'Override evaluation date (YYYY-MM-DD) for deterministic testing'
+    required: false
+    default: ''
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Passband Cost Guardrail
+      shell: bash
+      run: |
+        ARGS="ci-check ${{ inputs.budget-file }} --github-annotations"
+        if [ -n "${{ inputs.today }}" ]; then
+          ARGS="$ARGS --today ${{ inputs.today }}"
+        fi
+        node "${{ github.action_path }}/packages/passband-cost/bin/passband-cost.js" $ARGS

@@ -1,0 +1,24 @@
+name: Passband AI Cost Guardrail
+
+on:
+  pull_request:
+    paths:
+      - 'passband.budget.json'
+      - 'src/**'
+      - 'prompts/**'
+  schedule:
+    # Weekly Monday check after Passband Labs rate-card refresh
+    - cron: '0 15 * * 1'
+
+jobs:
+  cost-guardrail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run Passband AI Cost Guardrail
+        uses: PassbandLabs/passband-ai-pricing@v1
+        with:
+          budget-file: passband.budget.json

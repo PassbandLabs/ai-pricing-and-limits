@@ -1,0 +1,14 @@
+{
+  "name": "passband-cost",
+  "version": "1.0.0",
+  "description": "Passband Labs zero-dependency AI FinOps CLI, CI Cost Guardrail GitHub Action, and Pricing-Diff Serverless API.",
+  "main": "packages/passband-cost/index.js",
+  "bin": { "passband-cost": "./packages/passband-cost/bin/passband-cost.js" },
+  "scripts": {
+    "test": "node tests/run-tests.js && node packages/pricing-api/test-api.js",
+    "validate": "node packages/passband-cost/bin/passband-cost.js validate",
+    "start:api": "node packages/pricing-api/server.js"
+  },
+  "license": "MIT",
+  "engines": { "node": ">=18.0.0" }
+}

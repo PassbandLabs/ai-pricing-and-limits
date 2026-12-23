@@ -1,0 +1,6 @@
+date,model,endpoint,requests,input_tokens,cached_input_tokens,cache_write_tokens,output_tokens,avg_context_tokens,is_async_batchable
+2026-12-01,gemini-4-carbon,research-synthesis,900,144000000,48000000,96000000,16200000,160000,true
+2026-12-02,gemini-4-carbon,knowledge-base-qa,3400,204000000,150000000,54000000,13600000,60000,false
+2026-12-03,gemini-4-neon,contract-extractor,2100,126000000,24000000,102000000,18900000,60000,true
+2026-12-04,gemini-4-neon,realtime-assistant,4800,38400000,4000000,34400000,14400000,8000,false
+2026-12-05,gemini-4-helium,bulk-tagging,18000,90000000,30000000,60000000,9000000,5000,true
