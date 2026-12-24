@@ -166,4 +166,39 @@ test('9. Dec 24 verified Anthropic API & Cursor/Grok Build rates are synced acro
   assert(cur.consumer_plans.every((p) => p.price !== null && p.verification === 'verified'));
 });
 
+test('10. CSV matcher routes Haiku 5.5 prompts <=100K to $0.10/$0.50 and >100K to claude-haiku-5.5-long ($0.50/$2.50)', () => {
+  const { normalizeModelId } = require('../packages/passband-cost/csv-parser');
+  assert.strictEqual(normalizeModelId('claude-haiku-5.5', 100000), 'claude-haiku-5.5');
+  assert.strictEqual(normalizeModelId('claude-haiku-5.5', 100001), 'claude-haiku-5.5-long');
+  assert.strictEqual(normalizeModelId('claude-haiku-5.5-long'), 'claude-haiku-5.5-long');
+
+  const haikuCsv = [
+    'date,model,endpoint,requests,input_tokens,cached_input_tokens,output_tokens,avg_context_tokens',
+    '2026-12-24,claude-haiku-5.5,short-triage,100,2000000,0,500000,20000',
+    '2026-12-24,claude-haiku-5.5,boundary-100k,10,1000000,0,100000,100000',
+    '2026-12-24,claude-haiku-5.5,long-explicit-context,10,1500000,0,200000,150000',
+    '2026-12-24,anthropic/claude-haiku-5.5,long-inferred-context,5,600000,0,100000,',
+  ].join('\n');
+
+  const recs = parseUsageData(haikuCsv);
+  assert.strictEqual(recs.length, 4);
+  assert.strictEqual(recs[0].model, 'claude-haiku-5.5');
+  assert.strictEqual(recs[1].model, 'claude-haiku-5.5');
+  assert.strictEqual(recs[2].model, 'claude-haiku-5.5-long');
+  assert.strictEqual(recs[3].model, 'claude-haiku-5.5-long');
+
+  const report = auditUsage(recs, pricing, { asOfDate: '2026-12-24' });
+  // Row 0: 2M*$0.10 + 0.5M*$0.50 = $0.20 + $0.25 = $0.45
+  // Row 1: 1M*$0.10 + 0.1M*$0.50 = $0.10 + $0.05 = $0.15
+  // Row 2: 1.5M*$0.50 + 0.2M*$2.50 = $0.75 + $0.50 = $1.25
+  // Row 3: 0.6M*$0.50 + 0.1M*$2.50 = $0.30 + $0.25 = $0.55
+  // Total = $2.40
+  const approx = (actual, expected) => assert(Math.abs(actual - expected) < 1e-9, `Expected ${expected}, got ${actual}`);
+  approx(report.rows[0].current_usd, 0.45);
+  approx(report.rows[1].current_usd, 0.15);
+  approx(report.rows[2].current_usd, 1.25);
+  approx(report.rows[3].current_usd, 0.55);
+  assert.strictEqual(report.summary.current_spend_usd, 2.4);
+});
+
 console.log(`\nAll ${passed} tests passed!`);
