@@ -33,7 +33,22 @@ function parseCsvLine(line) {
   return result;
 }
 
-function normalizeModelId(raw) {
+const HAIKU_LONG_CONTEXT_THRESHOLD = 100000;
+
+function resolveContextTokens(contextOrOptions) {
+  if (typeof contextOrOptions === 'number') {
+    return Number.isFinite(contextOrOptions) ? contextOrOptions : 0;
+  }
+  if (contextOrOptions && typeof contextOrOptions === 'object' && !Array.isArray(contextOrOptions)) {
+    return toNum(
+      pickField(contextOrOptions, ['avgContextTokens', 'avg_context_tokens', 'contextTokens', 'promptTokens']),
+      0
+    );
+  }
+  return 0;
+}
+
+function normalizeModelId(raw, contextOrOptions) {
   if (!raw) return 'unknown';
   const s = String(raw).toLowerCase().trim().replace(/^[^/]+\//, '');
   if (s.includes('astra') || s.includes('6.3')) return 'gpt-6.3-astra';
@@ -49,7 +64,14 @@ function normalizeModelId(raw) {
   if (s.includes('opus')) return 'claude-opus-5.5';
   if (s.includes('sonnet') && s.includes('5.6')) return 'claude-sonnet-5.6';
   if (s.includes('sonnet')) return 'claude-sonnet-5.5';
-  if (s.includes('haiku')) return 'claude-haiku-5.5';
+  if (s.includes('haiku')) {
+    if (s.includes('long') || s.includes('>100k') || s.includes('> 100k')) {
+      return 'claude-haiku-5.5-long';
+    }
+    return resolveContextTokens(contextOrOptions) > HAIKU_LONG_CONTEXT_THRESHOLD
+      ? 'claude-haiku-5.5-long'
+      : 'claude-haiku-5.5';
+  }
   if (s.includes('mistral')) return 'mistral-5-flash';
   if (s.includes('intellect')) return 'intellect-4';
   return s;
@@ -83,7 +105,6 @@ function normalizeRecord(rawObj, idx) {
   }
 
   const rawModel = pickField(lowered, ['model', 'model_id', 'model_name', 'snapshot_id']);
-  const model = normalizeModelId(rawModel);
   const endpoint = String(
     pickField(lowered, ['endpoint', 'workload', 'feature', 'operation', 'project', 'api_key_name', 'tag']) ||
       `workload-${idx + 1}`
@@ -129,6 +150,7 @@ function normalizeRecord(rawObj, idx) {
     pickField(lowered, ['avg_context_tokens', 'context_tokens', 'avg_prompt_tokens', 'max_context_tokens']),
     inferredAvgContext
   );
+  const model = normalizeModelId(rawModel, { avgContextTokens });
 
   const asyncHint =
     toBool(pickField(lowered, ['is_async_batchable', 'async', 'batchable', 'is_batch'])) ||
