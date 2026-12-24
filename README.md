@@ -61,3 +61,7 @@ node packages/passband-cost/bin/passband-cost.js ci-check passband.budget.exampl
 # Run full test suite (CLI + Serverless API)
 npm test
 ```
+
+## Team Audit Pack
+
+A team runbook and ready-made budget templates (startup 5k, agency 15k, enterprise 50k) are available as a paid pack at <https://passbandlabs.gumroad.com/>.
