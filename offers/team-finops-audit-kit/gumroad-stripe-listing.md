@@ -10,12 +10,12 @@ Ready to paste directly into **Gumroad** or **Stripe Payment Links / Checkout** 
 **Team AI Spend Audit & CI Guardrail Starter Pack (Dec 2026 Verified Rate Cards)**
 
 ## Price & Billing
-- **Price:** `$79` USD (one-time payment, unlimited team seats, lifetime updates for v1.x)
+- **Price:** `$79` USD (one-time payment)
 - **Stripe Product Name:** `Passband Team AI Spend Audit & CI Guardrail Starter Pack`
 - **Stripe Tax Code:** `txcd_10103001` (Software as a Service / Digital Dev Tooling)
 
 ## Headline & Hero Copy
-**Stop Burning 30%–55% of Your AI Budget on Silent Context Cliffs, Uncached Prompts, and Upcoming 2027 Price Hikes.**
+**Catch Silent Context Cliffs, Uncached Prompts, and Upcoming 2027 Rate Changes Before the Invoice Hits.**
 
 Audit your team's entire OpenAI, Anthropic, Google Gemini, xAI, and OpenRouter spend locally in **30 minutes**—without uploading API keys or prompt data—and deploy a GitHub Actions CI Guardrail that blocks expensive prompt regressions before they merge.
 
@@ -36,18 +36,17 @@ Most engineering teams only notice an AI cost spike when the credit card stateme
 4. **Copy-Ready CFO / CTO Executive Savings Brief Template** — Turn raw token math into a board-ready 30-day savings plan with zero double-counting.
 5. **Verified Dec 2026 Credit-Arbitrage & Negotiation Checklist** — Leverage Claude Max (`$100` API credits), Claude Ultra (`$200` API credits), Copilot Pro+/Max credit multipliers, and dual-provider fallback benchmarks.
 
-## ROI Math
-If your team spends just `$2,000/mo` on LLM APIs, eliminating a single uncached prompt or migrating one nightly eval pipeline to 50% Batch saves **$400–$800/mo**—paying back this `$79` starter pack **5x–10x in the first 30 days**.
+## Rate-Card Math Included in the Pack
+Instead of guessing from monthly invoices, the local audit engine calculates exact token costs against verified provider rate cards—flagging the 2x/1.5x `>272K` context cliff, 50% async Batch discounts, prompt cache hit/write ratios (including the Jan 12, 2027 Gemini 1.25x cache write shift), and short-context tier routing without double-counting.
 
 ## FAQ
 - **Does any prompt data or API key leave our network?** No. The audit engine parses local token-count CSVs offline using Node.js built-ins only.
-- **Which providers are supported?** OpenAI (`gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6-luna`), Google Gemini 4 (`carbon`, `neon`, `helium`, `hydrogen`), xAI (`grok-4.7`), OpenRouter (`mistral-5-flash`, `intellect-4`), and Anthropic Claude reference benchmarks (`opus`, `sonnet`, `haiku`).
-- **What if we spend $15K+/mo and want Passband Labs to run the audit with our engineers?** Your `$79` purchase is 100% credited toward our Done-With-You AI FinOps Audit (`$1,500–$3,500`).
+- **Which providers are supported?** OpenAI (`gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6-luna`), Anthropic Claude (`claude-fable-5.2`, `claude-opus-5.6`, `claude-sonnet-5.6`, `claude-haiku-5.5` <=100K/>100K, `claude-opus-5.5`, `claude-sonnet-5.5`), Google Gemini 4 (`carbon`, `neon`, `helium`, `hydrogen`), xAI (`grok-4.7`), and OpenRouter (`mistral-5-flash`, `intellect-4`).
 
 ## Post-Purchase Receipt / Delivery Email Copy
 > **Subject:** Your Passband Labs Team AI Spend Audit & CI Guardrail Starter Pack
 >
-> Thanks for grabbing the Starter Pack! Here is how to find your first $1,000+/mo in AI savings in the next 30 minutes:
+> Thanks for grabbing the Starter Pack! Here is how to run your 30-minute local spend audit:
 > 1. Unzip the pack and open `offers/team-finops-audit-kit/README.md`.
 > 2. Export your last 30 days of token usage CSV from OpenAI, Anthropic, Gemini, or OpenRouter.
 > 3. Run `node packages/passband-cost/bin/passband-cost.js audit your-usage.csv` locally.

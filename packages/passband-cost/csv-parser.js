@@ -44,7 +44,10 @@ function normalizeModelId(raw) {
   if (s.includes('helium')) return 'gemini-4-helium';
   if (s.includes('hydrogen')) return 'gemini-4-hydrogen';
   if (s.includes('grok')) return 'grok-4.7';
-  if (s.includes('opus') || s.includes('fable')) return 'claude-opus-5.5';
+  if (s.includes('fable')) return 'claude-fable-5.2';
+  if (s.includes('opus') && s.includes('5.6')) return 'claude-opus-5.6';
+  if (s.includes('opus')) return 'claude-opus-5.5';
+  if (s.includes('sonnet') && s.includes('5.6')) return 'claude-sonnet-5.6';
   if (s.includes('sonnet')) return 'claude-sonnet-5.5';
   if (s.includes('haiku')) return 'claude-haiku-5.5';
   if (s.includes('mistral')) return 'mistral-5-flash';

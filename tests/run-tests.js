@@ -129,4 +129,41 @@ test('8. CLI executes cleanly end-to-end (validate, audit, catalysts, ci-check)'
   assert(outCi.includes('PASS'));
 });
 
+test('9. Dec 24 verified Anthropic API & Cursor/Grok Build rates are synced across pricing files', () => {
+  assert.strictEqual(pricing.verified_date, '2026-12-24');
+  const byId = new Map(pricing.api_models.map((m) => [m.id, m]));
+  const expectedClaude = [
+    ['claude-fable-5.2', 8, 40, 0.025],
+    ['claude-opus-5.6', 4, 20, 0.05],
+    ['claude-sonnet-5.6', 2, 10, 0.05],
+    ['claude-haiku-5.5', 0.1, 0.5, 0.1],
+    ['claude-haiku-5.5-long', 0.5, 2.5, 0.1],
+    ['claude-opus-5.5', 4, 20, 0.05],
+    ['claude-sonnet-5.5', 2, 10, 0.05],
+  ];
+  for (const [id, inp, out, cacheMult] of expectedClaude) {
+    const m = byId.get(id);
+    assert(m, `Missing verified model ${id}`);
+    assert.strictEqual(m.verified, true, `${id} must have verified=true`);
+    assert.strictEqual(m.last_verified, '2026-12-24', `${id} must have last_verified=2026-12-24`);
+    assert.strictEqual(m.input_per_1m, inp, `${id} input mismatch`);
+    assert.strictEqual(m.output_per_1m, out, `${id} output mismatch`);
+    assert.strictEqual(m.cached_input_multiplier, cacheMult, `${id} cache multiplier mismatch`);
+    assert.strictEqual(m.cache_write_multiplier, 1.25, `${id} 5m cache write multiplier mismatch`);
+  }
+  const subById = new Map(pricing.subscriptions.map((s) => [s.id, s]));
+  assert.strictEqual(subById.get('x-premium').monthly_usd, 30);
+  assert.strictEqual(subById.get('grok-build-teams-100').monthly_usd, 100);
+  assert.strictEqual(subById.get('cursor-pro-legacy').legacy, true);
+  assert.strictEqual(subById.get('cursor-pro-legacy').monthly_usd, 20);
+  assert(!subById.has('cursor-pro'), 'Unverified cursor-pro must be replaced by cursor-pro-legacy');
+
+  const rootPricing = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pricing.json'), 'utf8'));
+  assert.strictEqual(rootPricing.updated_at, '2026-12-24');
+  const anth = rootPricing.providers.find((p) => p.id === 'anthropic');
+  assert.strictEqual(anth.api_models.length, 7);
+  const cur = rootPricing.providers.find((p) => p.id === 'cursor');
+  assert(cur.consumer_plans.every((p) => p.price !== null && p.verification === 'verified'));
+});
+
 console.log(`\nAll ${passed} tests passed!`);
