@@ -166,4 +166,141 @@ test('9. Dec 24 verified Anthropic API & Cursor/Grok Build rates are synced acro
   assert(cur.consumer_plans.every((p) => p.price !== null && p.verification === 'verified'));
 });
 
+test('10. CSV matcher routes Haiku 5.5 prompts <=100K to $0.10/$0.50 and >100K to claude-haiku-5.5-long ($0.50/$2.50)', () => {
+  const { normalizeModelId } = require('../packages/passband-cost/csv-parser');
+  assert.strictEqual(normalizeModelId('claude-haiku-5.5', 100000), 'claude-haiku-5.5');
+  assert.strictEqual(normalizeModelId('claude-haiku-5.5', 100001), 'claude-haiku-5.5-long');
+  assert.strictEqual(normalizeModelId('claude-haiku-5.5-long'), 'claude-haiku-5.5-long');
+
+  const haikuCsv = [
+    'date,model,endpoint,requests,input_tokens,cached_input_tokens,output_tokens,avg_context_tokens',
+    '2026-12-24,claude-haiku-5.5,short-triage,100,2000000,0,500000,20000',
+    '2026-12-24,claude-haiku-5.5,boundary-100k,10,1000000,0,100000,100000',
+    '2026-12-24,claude-haiku-5.5,long-explicit-context,10,1500000,0,200000,150000',
+    '2026-12-24,anthropic/claude-haiku-5.5,long-inferred-context,5,600000,0,100000,',
+  ].join('\n');
+
+  const recs = parseUsageData(haikuCsv);
+  assert.strictEqual(recs.length, 4);
+  assert.strictEqual(recs[0].model, 'claude-haiku-5.5');
+  assert.strictEqual(recs[1].model, 'claude-haiku-5.5');
+  assert.strictEqual(recs[2].model, 'claude-haiku-5.5-long');
+  assert.strictEqual(recs[3].model, 'claude-haiku-5.5-long');
+
+  const report = auditUsage(recs, pricing, { asOfDate: '2026-12-24' });
+  // Row 0: 2M*$0.10 + 0.5M*$0.50 = $0.20 + $0.25 = $0.45
+  // Row 1: 1M*$0.10 + 0.1M*$0.50 = $0.10 + $0.05 = $0.15
+  // Row 2: 1.5M*$0.50 + 0.2M*$2.50 = $0.75 + $0.50 = $1.25
+  // Row 3: 0.6M*$0.50 + 0.1M*$2.50 = $0.30 + $0.25 = $0.55
+  // Total = $2.40
+  const approx = (actual, expected) => assert(Math.abs(actual - expected) < 1e-9, `Expected ${expected}, got ${actual}`);
+  approx(report.rows[0].current_usd, 0.45);
+  approx(report.rows[1].current_usd, 0.15);
+  approx(report.rows[2].current_usd, 1.25);
+  approx(report.rows[3].current_usd, 0.55);
+  assert.strictEqual(report.summary.current_spend_usd, 2.4);
+});
+
+test('11. HQ-026: aggregated daily Haiku 5.5 row without requests/context stays <=100K and flags unknown context; 100,001 boundary with requests routes to >100K', () => {
+  const { normalizeModelId } = require('../packages/passband-cost/csv-parser');
+  // Inferred boundary with requests column: 100,000 -> <=100K, 100,001 -> >100K
+  const inferredBoundaryCsv = [
+    'date,model,endpoint,requests,input_tokens,output_tokens',
+    '2026-12-24,claude-haiku-5.5,exact-100k-with-requests,1,100000,10000',
+    '2026-12-24,claude-haiku-5.5,boundary-100001-with-requests,1,100001,10000',
+    '2026-12-24,claude-haiku-5.5,multi-req-100001-with-requests,2,200002,10000',
+  ].join('\n');
+
+  const inferredRecs = parseUsageData(inferredBoundaryCsv);
+  assert.strictEqual(inferredRecs[0].model, 'claude-haiku-5.5');
+  assert.strictEqual(inferredRecs[0].context_size_known, true);
+  assert.deepStrictEqual(inferredRecs[0].flags, []);
+  assert.strictEqual(inferredRecs[1].model, 'claude-haiku-5.5-long');
+  assert.strictEqual(inferredRecs[1].context_size_known, true);
+  assert.deepStrictEqual(inferredRecs[1].flags, []);
+  assert.strictEqual(inferredRecs[2].model, 'claude-haiku-5.5-long');
+
+  // Aggregated daily row with NO requests column and NO context-size column
+  const dailyAggCsv = [
+    'date,model,endpoint,input_tokens,output_tokens',
+    '2026-12-24,claude-haiku-5.5,daily-aggregate-no-requests,2000000,500000',
+  ].join('\n');
+
+  const aggRecs = parseUsageData(dailyAggCsv);
+  assert.strictEqual(aggRecs.length, 1);
+  assert.strictEqual(aggRecs[0].model, 'claude-haiku-5.5');
+  assert.strictEqual(aggRecs[0].context_size_known, false);
+  assert.strictEqual(aggRecs[0].avg_context_tokens, 0);
+  assert(
+    aggRecs[0].flags.includes('context size unknown, long-prompt tier not applied'),
+    'Expected context size unknown flag on parsed record'
+  );
+
+  const aggReport = auditUsage(aggRecs, pricing, { asOfDate: '2026-12-24' });
+  // Priced at <=100K tier ($0.10/$0.50): 2M*$0.10 + 0.5M*$0.50 = $0.45 (not $2.25)
+  assert(Math.abs(aggReport.rows[0].current_usd - 0.45) < 1e-9, `Expected $0.45, got ${aggReport.rows[0].current_usd}`);
+  assert(
+    aggReport.rows[0].flags.includes('context size unknown, long-prompt tier not applied'),
+    'Expected flag on audit report row'
+  );
+  assert(
+    aggReport.warnings.some((w) => w.includes('context size unknown, long-prompt tier not applied')),
+    'Expected warning in audit report'
+  );
+
+  // Direct normalizeModelId with contextSizeKnown: false must not escalate
+  assert.strictEqual(
+    normalizeModelId('claude-haiku-5.5', { avgContextTokens: 200000, contextSizeKnown: false }),
+    'claude-haiku-5.5'
+  );
+});
+
+test('12. HQ-026: only Haiku 5.5 maps to Haiku 5.5 pricing; claude-haiku-4.5 matches own entry or reports unmatched', () => {
+  const { normalizeModelId } = require('../packages/passband-cost/csv-parser');
+  assert.strictEqual(normalizeModelId('claude-haiku-5.5'), 'claude-haiku-5.5');
+  assert.strictEqual(normalizeModelId('claude-haiku-5-5-20261201'), 'claude-haiku-5.5');
+  assert.strictEqual(normalizeModelId('Claude Haiku 5.5 (>100K)'), 'claude-haiku-5.5-long');
+  assert.strictEqual(normalizeModelId('claude-haiku-4.5'), 'claude-haiku-4.5');
+  assert.strictEqual(normalizeModelId('claude-haiku-4.5', 200000), 'claude-haiku-4.5');
+  assert.strictEqual(normalizeModelId('anthropic/claude-haiku-4.5'), 'claude-haiku-4.5');
+  assert.strictEqual(normalizeModelId('claude-3-5-haiku'), 'claude-3-5-haiku');
+  assert.strictEqual(normalizeModelId('claude-haiku'), 'claude-haiku');
+
+  const olderHaikuCsv = [
+    'date,model,endpoint,requests,input_tokens,output_tokens,avg_context_tokens',
+    '2026-12-24,claude-haiku-4.5,legacy-haiku-job,100,1000000,500000,10000',
+  ].join('\n');
+  const recs = parseUsageData(olderHaikuCsv);
+  assert.strictEqual(recs[0].model, 'claude-haiku-4.5');
+
+  // Without a claude-haiku-4.5 entry in canonical pricing, it must be reported unmatched (not priced as 5.5)
+  const unmatchedReport = auditUsage(recs, pricing, { asOfDate: '2026-12-24' });
+  assert.strictEqual(unmatchedReport.records_analyzed, 0);
+  assert.strictEqual(unmatchedReport.summary.current_spend_usd, 0);
+  assert(unmatchedReport.unknown_models.includes('claude-haiku-4.5'), 'Expected claude-haiku-4.5 in unknown_models');
+
+  // When pricing includes an explicit claude-haiku-4.5 entry, it must use its own rates
+  const customPricing = JSON.parse(JSON.stringify(pricing));
+  customPricing.api_models.push({
+    id: 'claude-haiku-4.5',
+    provider: 'anthropic',
+    provider_name: 'Anthropic Claude',
+    display_name: 'Claude Haiku 4.5',
+    tier: 'economy',
+    input_per_1m: 1.0,
+    output_per_1m: 5.0,
+    cached_input_multiplier: 0.1,
+    cache_write_multiplier: 1.25,
+    batch_discount: 0.5,
+    context_window: 200000,
+    long_context_cliff: null,
+    recommended_downgrade_id: null,
+  });
+  const matchedReport = auditUsage(recs, customPricing, { asOfDate: '2026-12-24' });
+  assert.strictEqual(matchedReport.records_analyzed, 1);
+  assert.strictEqual(matchedReport.unknown_models.length, 0);
+  // 1M*$1.00 + 0.5M*$5.00 = $3.50
+  assert(Math.abs(matchedReport.rows[0].current_usd - 3.5) < 1e-9, `Expected $3.50, got ${matchedReport.rows[0].current_usd}`);
+});
+
 console.log(`\nAll ${passed} tests passed!`);
