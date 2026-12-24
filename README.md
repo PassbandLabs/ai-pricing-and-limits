@@ -46,7 +46,7 @@ License: [MIT](LICENSE), Passband Labs.
 
 ## FinOps CLI, CI Cost Guardrail & Serverless API
 
-This repository also includes the zero-dependency `passband-cost` CLI, reusable GitHub Action (`action.yml` via `PassbandLabs/ai-pricing-and-limits@v1`), and local/self-hosted `/api/v1/*` Pricing-Diff API (`packages/pricing-api/`, start with `npm run start:api`):
+This repository also includes the zero-dependency `passband-cost` CLI, reusable GitHub Action ([`action.yml`](action.yml), `uses: ./` in-repo or `PassbandLabs/ai-pricing-and-limits@1e4a178a26b46279f829c4aacdbf2a658faedb46`), and local/self-hosted `/api/v1/*` Pricing-Diff API (`packages/pricing-api/`, start with `npm run start:api`):
 
 ```bash
 # Audit an OpenAI, Anthropic, Gemini, or OpenRouter usage CSV locally (zero uploads)

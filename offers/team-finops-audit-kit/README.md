@@ -120,7 +120,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Passband AI Cost Guardrail
-        uses: PassbandLabs/ai-pricing-and-limits@v1
+        uses: PassbandLabs/ai-pricing-and-limits@1e4a178a26b46279f829c4aacdbf2a658faedb46 # or ./ for in-repo use
         with:
           budget-file: passband.budget.json
 ```
