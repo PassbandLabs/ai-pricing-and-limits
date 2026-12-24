@@ -22,7 +22,7 @@ Token rates are USD per 1 million tokens, input then output. Consumer prices are
 
 ## Calculator
 
-Passband Labs maintains a live calculator at <https://quiet-systems-ai-cost-calculator.vercel.app/>. Source: [PassbandLabs/ai-cost-calculator](https://github.com/PassbandLabs/ai-cost-calculator).
+Passband Labs maintains a live calculator at <https://passband-labs-ai-cost-calculator.vercel.app/>. Source: [PassbandLabs/ai-cost-calculator](https://github.com/PassbandLabs/ai-cost-calculator).
 
 ## Updates
 
@@ -43,3 +43,21 @@ Prices are refreshed on Mondays. Change `data/pricing.json` and this table in th
 - An empty `api_models` array means this snapshot has no per-token rate for that provider.
 
 License: [MIT](LICENSE), Passband Labs.
+
+## FinOps CLI, CI Cost Guardrail & Serverless API
+
+This repository also includes the zero-dependency `passband-cost` CLI, reusable GitHub Action ([`action.yml`](action.yml), `uses: ./` in-repo or `PassbandLabs/ai-pricing-and-limits@1e4a178a26b46279f829c4aacdbf2a658faedb46`), and local/self-hosted `/api/v1/*` Pricing-Diff API (`packages/pricing-api/`, start with `npm run start:api`):
+
+```bash
+# Audit an OpenAI, Anthropic, Gemini, or OpenRouter usage CSV locally (zero uploads)
+node packages/passband-cost/bin/passband-cost.js audit data/samples/openai_usage_sample.csv
+
+# Model the Jan 12, 2027 Gemini 4 1.25x cache write pricing change
+node packages/passband-cost/bin/passband-cost.js gemini-cache --model gemini-4-carbon --writes 250 --reads-per-write 2
+
+# Enforce repo budget caps & >272K context cliff guardrails in CI
+node packages/passband-cost/bin/passband-cost.js ci-check passband.budget.example.json
+
+# Run full test suite (CLI + Serverless API)
+npm test
+```

@@ -1,0 +1,15 @@
+{
+  "name": "@passband-labs/pricing-api",
+  "version": "1.0.0",
+  "description": "Zero-dependency B2B AI Pricing-Diff Serverless API, CI Cost Guardrail, and Slack/Discord/HMAC Webhook Engine.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-api.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "Passband Labs",
+  "license": "MIT"
+}

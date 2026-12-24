@@ -1,0 +1,95 @@
+{
+  "project": "enterprise-ai-platform-50k",
+  "max_monthly_usd": 50000,
+  "block_long_context_cliff": true,
+  "allowed_models": [
+    "gpt-6.3-astra",
+    "gpt-6.2-sol",
+    "gpt-6-luna",
+    "gemini-4-carbon",
+    "gemini-4-neon",
+    "gemini-4-helium",
+    "claude-sonnet-5.5",
+    "claude-haiku-5.5",
+    "grok-4.7"
+  ],
+  "workloads": [
+    {
+      "name": "enterprise-knowledge-search",
+      "model": "gemini-4-carbon",
+      "monthly_requests": 90000,
+      "avg_input_tokens": 65000,
+      "avg_output_tokens": 1500,
+      "cache_hit_rate": 0.72,
+      "cache_write_rate": 0.12,
+      "use_batch": false,
+      "max_workload_usd": 12000
+    },
+    {
+      "name": "global-support-copilot",
+      "model": "gpt-6.2-sol",
+      "monthly_requests": 260000,
+      "avg_input_tokens": 24000,
+      "avg_output_tokens": 1600,
+      "cache_hit_rate": 0.65,
+      "cache_write_rate": 0.12,
+      "use_batch": false,
+      "max_workload_usd": 11500
+    },
+    {
+      "name": "legal-contract-review",
+      "model": "claude-sonnet-5.5",
+      "monthly_requests": 22000,
+      "avg_input_tokens": 90000,
+      "avg_output_tokens": 3200,
+      "cache_hit_rate": 0.65,
+      "cache_write_rate": 0.15,
+      "use_batch": false,
+      "max_workload_usd": 6500
+    },
+    {
+      "name": "autonomous-code-migration",
+      "model": "gpt-6.3-astra",
+      "monthly_requests": 18000,
+      "avg_input_tokens": 160000,
+      "avg_output_tokens": 5500,
+      "cache_hit_rate": 0.65,
+      "cache_write_rate": 0.12,
+      "use_batch": true,
+      "max_workload_usd": 8500
+    },
+    {
+      "name": "realtime-market-intelligence",
+      "model": "grok-4.7",
+      "monthly_requests": 85000,
+      "avg_input_tokens": 32000,
+      "avg_output_tokens": 1800,
+      "cache_hit_rate": 0.5,
+      "cache_write_rate": 0.15,
+      "use_batch": false,
+      "max_workload_usd": 5500
+    },
+    {
+      "name": "nightly-compliance-audit",
+      "model": "gemini-4-neon",
+      "monthly_requests": 30000,
+      "avg_input_tokens": 110000,
+      "avg_output_tokens": 2400,
+      "cache_hit_rate": 0.6,
+      "cache_write_rate": 0.15,
+      "use_batch": true,
+      "max_workload_usd": 4200
+    },
+    {
+      "name": "high-volume-guardrail-classifier",
+      "model": "gpt-6-luna",
+      "monthly_requests": 2500000,
+      "avg_input_tokens": 2800,
+      "avg_output_tokens": 120,
+      "cache_hit_rate": 0.4,
+      "cache_write_rate": 0.1,
+      "use_batch": false,
+      "max_workload_usd": 1000
+    }
+  ]
+}

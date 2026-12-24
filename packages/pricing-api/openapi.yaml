@@ -1,0 +1,685 @@
+openapi: 3.1.0
+info:
+  title: Passband Labs Pricing-Diff & AI FinOps API
+  version: 1.0.0
+  summary: Verified AI model rate cards, upcoming pricing catalysts, usage spend auditing, CI cost guardrails, and Slack/Discord/HMAC webhook generation.
+  description: |
+    Zero-dependency Node.js / Vercel-compatible HTTP API powered by Passband Labs verified AI rate cards.
+
+    ### Authentication & Plans
+    - **Free Tier (`X-Passband-Plan: free`)**: No API key required. 60 requests/hour. Full access to `/api/v1/health`, `/api/v1/pricing`, `/api/v1/catalysts`, `/api/v1/audit`, and `/api/v1/diff`.
+    - **Passband Cost Pro ($49/mo, `X-Passband-Plan: pro`)**: Supply your API key via `Authorization: Bearer <key>` or `X-API-Key: <key>`. Unlocks 1,000 requests/hour, hosted `POST /api/v1/ci-check`, and `POST /api/v1/webhook-preview` (Slack Block Kit, Discord Embeds, HMAC-SHA256 signed webhooks).
+  contact:
+    name: Passband Labs
+    url: https://passband-labs-ai-cost-calculator.vercel.app
+  license:
+    name: MIT
+servers:
+  - url: http://127.0.0.1:8787
+    description: Local / self-hosted standalone server (`node packages/pricing-api/server.js`; hosted deployment optional)
+tags:
+  - name: System
+    description: Service health and discovery
+  - name: Rate Cards
+    description: Verified LLM API pricing and upcoming pricing catalysts
+  - name: FinOps & Diff
+    description: Local/hosted usage auditing and rate-card diffing
+  - name: Pro Automation
+    description: Hosted CI Cost Guardrail and Slack/Discord/HMAC Webhook Engine ($49/mo Pro tier)
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: Passband Cost Pro API key configured via `PASSBAND_PRO_KEYS`.
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Alternative header for Passband Cost Pro API key.
+  headers:
+    X-Passband-Plan:
+      description: Resolved plan tier (`free` or `pro`).
+      schema:
+        type: string
+        enum: [free, pro]
+    X-Passband-Verified-Date:
+      description: ISO date (YYYY-MM-DD) when the underlying Passband Labs rate card was last verified.
+      schema:
+        type: string
+        format: date
+    X-RateLimit-Limit:
+      description: Hourly request quota for the caller's plan.
+      schema:
+        type: integer
+    X-RateLimit-Remaining:
+      description: Remaining requests in the current hourly window.
+      schema:
+        type: integer
+    X-RateLimit-Reset:
+      description: Unix epoch seconds when the rate-limit window resets.
+      schema:
+        type: integer
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service, version, schema_version, verified_date, counts, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        service:
+          type: string
+          example: passband-pricing-api
+        version:
+          type: string
+          example: 1.0.0
+        schema_version:
+          type: string
+          example: 1.0.0
+        verified_date:
+          type: string
+          format: date
+          example: "2026-12-21"
+        canonical_url:
+          type: string
+          format: uri
+        counts:
+          type: object
+          properties:
+            api_models:
+              type: integer
+            subscriptions:
+              type: integer
+            upcoming_catalysts:
+              type: integer
+        uptime_seconds:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+    ApiModel:
+      type: object
+      required: [id, provider, display_name, tier, input_per_1m, output_per_1m, verified]
+      properties:
+        id:
+          type: string
+          example: gpt-6.3-astra
+        provider:
+          type: string
+          example: openai
+        provider_name:
+          type: string
+          example: OpenAI API
+        display_name:
+          type: string
+          example: GPT-6.3 Astra
+        tier:
+          type: string
+          enum: [flagship, balanced, economy]
+        input_per_1m:
+          type: number
+        output_per_1m:
+          type: number
+        cached_input_multiplier:
+          type: number
+        cache_write_multiplier:
+          type: number
+        batch_discount:
+          type: number
+        context_window:
+          type: integer
+        long_context_cliff:
+          type: ["object", "null"]
+          properties:
+            threshold_tokens:
+              type: integer
+            input_multiplier:
+              type: number
+            output_multiplier:
+              type: number
+            note:
+              type: string
+        verified:
+          type: boolean
+        last_verified:
+          type: string
+          format: date
+        source:
+          type: string
+          format: uri
+    Catalyst:
+      type: object
+      required: [id, effective_date, provider, severity, type, title, impact_summary]
+      properties:
+        id:
+          type: string
+        effective_date:
+          type: string
+          format: date
+        days_until:
+          type: integer
+        provider:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high]
+        type:
+          type: string
+          enum: [price_increase, promo_expiration, price_decrease]
+        title:
+          type: string
+        impact_summary:
+          type: string
+        source:
+          type: string
+          format: uri
+    PricingResponse:
+      type: object
+      required: [schema_version, brand, verified_date, api_models, subscriptions, upcoming_catalysts]
+      properties:
+        schema_version:
+          type: string
+        brand:
+          type: string
+        verified_date:
+          type: string
+          format: date
+        generated_by:
+          type: string
+        canonical_url:
+          type: string
+          format: uri
+        filters_applied:
+          type: ["object", "null"]
+        api_models:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApiModel"
+        subscriptions:
+          type: array
+          items:
+            type: object
+        upcoming_catalysts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Catalyst"
+        grounding_and_addons:
+          type: object
+    BudgetWorkload:
+      type: object
+      required: [name, model, monthly_requests, avg_input_tokens, avg_output_tokens]
+      properties:
+        name:
+          type: string
+        model:
+          type: string
+        monthly_requests:
+          type: integer
+        avg_input_tokens:
+          type: integer
+        avg_output_tokens:
+          type: integer
+        cache_hit_rate:
+          type: number
+          minimum: 0
+          maximum: 1
+        cache_write_rate:
+          type: number
+          minimum: 0
+          maximum: 1
+        use_batch:
+          type: boolean
+        allow_long_context_cliff:
+          type: boolean
+        max_workload_usd:
+          type: number
+    BudgetConfig:
+      type: object
+      required: [workloads]
+      properties:
+        project:
+          type: string
+        max_monthly_usd:
+          type: number
+        block_long_context_cliff:
+          type: boolean
+        allowed_models:
+          type: array
+          items:
+            type: string
+        workloads:
+          type: array
+          items:
+            $ref: "#/components/schemas/BudgetWorkload"
+    UpgradeErrorResponse:
+      type: object
+      required: [error, message, upgrade]
+      properties:
+        error:
+          type: string
+          example: pro_plan_required
+        message:
+          type: string
+        upgrade:
+          type: object
+          properties:
+            plan:
+              type: string
+              example: Passband Cost Pro
+            price_usd_monthly:
+              type: number
+              example: 49
+            includes:
+              type: array
+              items:
+                type: string
+            checkout_url:
+              type: string
+              format: uri
+            how_to_authenticate:
+              type: array
+              items:
+                type: string
+            self_host_env:
+              type: string
+    ErrorResponse:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+paths:
+  /api/v1/health:
+    get:
+      tags: [System]
+      summary: Service health and verified rate-card metadata
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service is healthy
+          headers:
+            X-Passband-Plan:
+              $ref: "#/components/headers/X-Passband-Plan"
+            X-Passband-Verified-Date:
+              $ref: "#/components/headers/X-Passband-Verified-Date"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/v1/pricing:
+    get:
+      tags: [Rate Cards]
+      summary: Retrieve verified Passband Labs AI rate cards
+      operationId: getPricing
+      description: Returns full verified `pricing.json` or a filtered view by provider, tier, or verification status. Supports `ETag` and `If-None-Match` conditional caching.
+      parameters:
+        - name: provider
+          in: query
+          description: Comma-separated provider filter (e.g., `openai`, `google-gemini`, `anthropic`, `xai`, `openrouter`).
+          schema:
+            type: string
+        - name: tier
+          in: query
+          description: Comma-separated model tier filter (`flagship`, `balanced`, `economy`).
+          schema:
+            type: string
+        - name: verified
+          in: query
+          description: Filter models by verification status (`true` or `false`).
+          schema:
+            type: boolean
+        - name: If-None-Match
+          in: header
+          description: ETag from a previous response for `304 Not Modified` caching.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Verified rate-card dataset
+          headers:
+            ETag:
+              description: Content hash ETag for conditional requests.
+              schema:
+                type: string
+            X-Passband-Plan:
+              $ref: "#/components/headers/X-Passband-Plan"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PricingResponse"
+        "304":
+          description: Not Modified (ETag matched)
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpgradeErrorResponse"
+  /api/v1/catalysts:
+    get:
+      tags: [Rate Cards]
+      summary: List upcoming AI pricing changes and expiring promotions
+      operationId: getCatalysts
+      parameters:
+        - name: days
+          in: query
+          description: Lookahead window in days (0-365, default 45).
+          schema:
+            type: integer
+            default: 45
+        - name: provider
+          in: query
+          description: Comma-separated provider filter (e.g., `google-gemini,openai`).
+          schema:
+            type: string
+        - name: severity
+          in: query
+          description: Comma-separated severity filter (`high`, `medium`, `low`).
+          schema:
+            type: string
+        - name: today
+          in: query
+          description: Reference ISO date (`YYYY-MM-DD`) for deterministic evaluation.
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Matching upcoming pricing catalysts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verified_date:
+                    type: string
+                    format: date
+                  today:
+                    type: string
+                    format: date
+                  horizon_days:
+                    type: integer
+                  count:
+                    type: integer
+                  catalysts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Catalyst"
+        "400":
+          description: Invalid query parameter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/audit:
+    post:
+      tags: [FinOps & Diff]
+      summary: Audit CSV or JSON LLM usage logs for FinOps savings
+      operationId: auditUsage
+      description: Accepts OpenAI, Anthropic, Gemini, OpenRouter, or generic usage exports in CSV or JSON format and computes exact spend, 5 optimization levers (without double-counting), and Jan 12, 2027 Gemini cache-write shock impact.
+      parameters:
+        - name: as_of
+          in: query
+          description: Evaluation date (`YYYY-MM-DD`).
+          schema:
+            type: string
+            format: date
+        - name: include_markdown
+          in: query
+          description: Include formatted Markdown audit blueprint in the response.
+          schema:
+            type: boolean
+            default: false
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              example: |
+                endpoint,model,requests,input_tokens,cached_input_tokens,cache_write_tokens,output_tokens,is_async_batchable
+                doc-synthesis,gpt-6.3-astra,500,150000000,10000000,0,2000000,false
+          application/json:
+            schema:
+              oneOf:
+                - type: array
+                  items:
+                    type: object
+                - type: object
+                  properties:
+                    csv:
+                      type: string
+                    records:
+                      type: array
+                      items:
+                        type: object
+                    as_of_date:
+                      type: string
+                      format: date
+                    include_markdown:
+                      type: boolean
+      responses:
+        "200":
+          description: FinOps audit report JSON
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  as_of_date:
+                    type: string
+                  records_analyzed:
+                    type: integer
+                  summary:
+                    type: object
+                  levers:
+                    type: object
+                  arbitrage:
+                    type: array
+                    items:
+                      type: object
+                  top_findings:
+                    type: array
+                    items:
+                      type: object
+                  markdown:
+                    type: string
+        "400":
+          description: Invalid or empty CSV/JSON usage payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/diff:
+    post:
+      tags: [FinOps & Diff]
+      summary: Diff two pricing snapshots and generate webhook alert payloads
+      operationId: diffPricing
+      description: Compares `old_pricing` and `new_pricing`. If either side is omitted, it defaults to the current verified Passband Labs rate card. Returns structured diff + ready-to-send Slack Block Kit, Discord Embed, and HMAC-signed Generic Webhook payloads.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                old_pricing:
+                  type: object
+                new_pricing:
+                  type: object
+                webhook_secret:
+                  type: string
+                  description: Optional secret used to compute HMAC-SHA256 signature headers for the generic webhook payload.
+      responses:
+        "200":
+          description: Structured pricing diff and formatted webhook payloads
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  diff:
+                    type: object
+                  webhooks:
+                    type: object
+                    properties:
+                      slack:
+                        type: object
+                      discord:
+                        type: object
+                      generic:
+                        type: object
+        "400":
+          description: Missing or invalid pricing snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/ci-check:
+    post:
+      tags: [Pro Automation]
+      summary: Run Passband CI Cost Guardrail on a passband.budget.json payload
+      operationId: runCiCheck
+      security:
+        - BearerAuth: []
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/BudgetConfig"
+                - type: object
+                  required: [budget]
+                  properties:
+                    budget:
+                      $ref: "#/components/schemas/BudgetConfig"
+                    today:
+                      type: string
+                      format: date
+                    catalyst_horizon_days:
+                      type: integer
+      responses:
+        "200":
+          description: CI Cost Guardrail evaluation and PR Markdown summary
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  passed:
+                    type: boolean
+                  projected_monthly_usd:
+                    type: number
+                  projected_post_jan12_usd:
+                    type: number
+                  budget_cap_usd:
+                    type: number
+                  errors:
+                    type: array
+                    items:
+                      type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+                  workloads:
+                    type: array
+                    items:
+                      type: object
+                  upcoming_catalysts:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Catalyst"
+                  markdown:
+                    type: string
+        "400":
+          description: Invalid budget configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Passband Cost Pro API key required or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpgradeErrorResponse"
+  /api/v1/webhook-preview:
+    post:
+      tags: [Pro Automation]
+      summary: Generate Slack Block Kit, Discord Embed, and HMAC-SHA256 signed webhook payloads
+      operationId: previewWebhooks
+      security:
+        - BearerAuth: []
+        - ApiKeyAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mode:
+                  type: string
+                  enum: [catalysts, diff]
+                  default: catalysts
+                days:
+                  type: integer
+                  default: 45
+                provider:
+                  type: string
+                severity:
+                  type: string
+                today:
+                  type: string
+                  format: date
+                old_pricing:
+                  type: object
+                new_pricing:
+                  type: object
+                diff:
+                  type: object
+                secret:
+                  type: string
+                channel:
+                  type: string
+                  enum: [all, slack, discord, generic]
+                  default: all
+      responses:
+        "200":
+          description: Ready-to-send webhook payloads with HMAC-SHA256 signing headers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  summary:
+                    type: object
+                  payloads:
+                    type: object
+                    properties:
+                      slack:
+                        type: object
+                      discord:
+                        type: object
+                      generic:
+                        type: object
+        "400":
+          description: Invalid mode or payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Passband Cost Pro API key required or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpgradeErrorResponse"

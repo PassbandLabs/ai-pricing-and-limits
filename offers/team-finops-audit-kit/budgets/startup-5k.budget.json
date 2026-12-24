@@ -1,0 +1,70 @@
+{
+  "project": "startup-ai-platform-5k",
+  "max_monthly_usd": 5000,
+  "block_long_context_cliff": true,
+  "allowed_models": [
+    "gpt-6.3-astra",
+    "gpt-6.2-sol",
+    "gpt-6-luna",
+    "gemini-4-carbon",
+    "gemini-4-neon",
+    "gemini-4-helium"
+  ],
+  "workloads": [
+    {
+      "name": "product-rag-qa",
+      "model": "gemini-4-carbon",
+      "monthly_requests": 18000,
+      "avg_input_tokens": 35000,
+      "avg_output_tokens": 1100,
+      "cache_hit_rate": 0.65,
+      "cache_write_rate": 0.15,
+      "use_batch": false,
+      "max_workload_usd": 1800
+    },
+    {
+      "name": "customer-chat-agent",
+      "model": "gpt-6.2-sol",
+      "monthly_requests": 45000,
+      "avg_input_tokens": 16000,
+      "avg_output_tokens": 1400,
+      "cache_hit_rate": 0.6,
+      "cache_write_rate": 0.15,
+      "use_batch": false,
+      "max_workload_usd": 1600
+    },
+    {
+      "name": "code-review-copilot",
+      "model": "gpt-6.3-astra",
+      "monthly_requests": 1400,
+      "avg_input_tokens": 95000,
+      "avg_output_tokens": 3500,
+      "cache_hit_rate": 0.55,
+      "cache_write_rate": 0.15,
+      "use_batch": true,
+      "max_workload_usd": 650
+    },
+    {
+      "name": "nightly-eval-pipeline",
+      "model": "gemini-4-neon",
+      "monthly_requests": 12000,
+      "avg_input_tokens": 24000,
+      "avg_output_tokens": 1500,
+      "cache_hit_rate": 0.5,
+      "cache_write_rate": 0.15,
+      "use_batch": true,
+      "max_workload_usd": 600
+    },
+    {
+      "name": "intent-router-classifier",
+      "model": "gpt-6-luna",
+      "monthly_requests": 400000,
+      "avg_input_tokens": 2200,
+      "avg_output_tokens": 150,
+      "cache_hit_rate": 0.3,
+      "cache_write_rate": 0.1,
+      "use_batch": false,
+      "max_workload_usd": 200
+    }
+  ]
+}

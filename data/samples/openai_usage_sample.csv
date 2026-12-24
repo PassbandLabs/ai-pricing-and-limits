@@ -1,0 +1,9 @@
+date,model,endpoint,requests,input_tokens,cached_input_tokens,output_tokens,avg_context_tokens,is_async_batchable
+2026-12-01,gpt-6.3-astra,code-review-agent,420,126000000,12000000,18500000,300000,true
+2026-12-02,gpt-6.3-astra,customer-support-triage,2800,14000000,0,4200000,5000,false
+2026-12-03,gpt-6.3-astra,nightly-eval-suite,650,214500000,0,26000000,330000,true
+2026-12-04,gpt-6.2-sol,doc-summarizer,1900,57000000,4000000,14250000,30000,true
+2026-12-05,gpt-6.2-sol,sql-copilot,1400,28000000,2000000,8400000,20000,false
+2026-12-06,gpt-6-luna,classification-router,45000,90000000,10000000,4500000,2000,false
+2026-12-07,gpt-6.3-astra,pr-architecture-audit,310,99200000,5000000,12400000,320000,true
+2026-12-08,gpt-6.3-astra,email-draft-helper,3100,12400000,0,6200000,4000,false
