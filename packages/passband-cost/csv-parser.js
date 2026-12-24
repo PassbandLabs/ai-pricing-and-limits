@@ -34,12 +34,18 @@ function parseCsvLine(line) {
 }
 
 const HAIKU_LONG_CONTEXT_THRESHOLD = 100000;
+const CONTEXT_UNKNOWN_FLAG = 'context size unknown, long-prompt tier not applied';
+
+function isHaiku55(normalizedId) {
+  return normalizedId.includes('haiku') && /(?:^|[^0-9])5[._-]5(?:[^0-9]|$)/.test(normalizedId);
+}
 
 function resolveContextTokens(contextOrOptions) {
   if (typeof contextOrOptions === 'number') {
     return Number.isFinite(contextOrOptions) ? contextOrOptions : 0;
   }
   if (contextOrOptions && typeof contextOrOptions === 'object' && !Array.isArray(contextOrOptions)) {
+    if (contextOrOptions.contextSizeKnown === false) return 0;
     return toNum(
       pickField(contextOrOptions, ['avgContextTokens', 'avg_context_tokens', 'contextTokens', 'promptTokens']),
       0
@@ -64,7 +70,7 @@ function normalizeModelId(raw, contextOrOptions) {
   if (s.includes('opus')) return 'claude-opus-5.5';
   if (s.includes('sonnet') && s.includes('5.6')) return 'claude-sonnet-5.6';
   if (s.includes('sonnet')) return 'claude-sonnet-5.5';
-  if (s.includes('haiku')) {
+  if (isHaiku55(s)) {
     if (s.includes('long') || s.includes('>100k') || s.includes('> 100k')) {
       return 'claude-haiku-5.5-long';
     }
@@ -109,10 +115,10 @@ function normalizeRecord(rawObj, idx) {
     pickField(lowered, ['endpoint', 'workload', 'feature', 'operation', 'project', 'api_key_name', 'tag']) ||
       `workload-${idx + 1}`
   );
-  const requests = Math.max(
-    1,
-    toNum(pickField(lowered, ['requests', 'num_model_requests', 'request_count', 'calls', 'n_requests']), 1)
-  );
+  const rawRequests = pickField(lowered, ['requests', 'num_model_requests', 'request_count', 'calls', 'n_requests']);
+  const parsedRequests = toNum(rawRequests, NaN);
+  const hasRequestsSignal = Number.isFinite(parsedRequests) && parsedRequests > 0;
+  const requests = hasRequestsSignal ? Math.max(1, parsedRequests) : 0;
 
   const inputTokens = toNum(
     pickField(lowered, [
@@ -145,12 +151,29 @@ function normalizeRecord(rawObj, idx) {
 
   const totalInput = inputTokens + (lowered.uncached_input_tokens ? cachedInputTokens : 0);
   const effectiveInputTokens = Math.max(totalInput, cachedInputTokens + cacheWriteTokens);
-  const inferredAvgContext = requests > 0 ? Math.round(effectiveInputTokens / requests) : 0;
-  const avgContextTokens = toNum(
-    pickField(lowered, ['avg_context_tokens', 'context_tokens', 'avg_prompt_tokens', 'max_context_tokens']),
-    inferredAvgContext
-  );
-  const model = normalizeModelId(rawModel, { avgContextTokens });
+  const rawContextTokens = pickField(lowered, [
+    'avg_context_tokens',
+    'context_tokens',
+    'avg_prompt_tokens',
+    'max_context_tokens',
+  ]);
+  const parsedExplicitContext = toNum(rawContextTokens, NaN);
+  const hasExplicitContext = Number.isFinite(parsedExplicitContext) && parsedExplicitContext >= 0;
+  const contextSizeKnown = hasExplicitContext || hasRequestsSignal;
+  const exactPerRequestContext = hasExplicitContext
+    ? parsedExplicitContext
+    : hasRequestsSignal
+      ? effectiveInputTokens / requests
+      : 0;
+  const avgContextTokens = contextSizeKnown ? Math.round(exactPerRequestContext) : 0;
+  const model = normalizeModelId(rawModel, {
+    avgContextTokens: exactPerRequestContext,
+    contextSizeKnown,
+  });
+  const flags = [];
+  if (model === 'claude-haiku-5.5' && !contextSizeKnown) {
+    flags.push(CONTEXT_UNKNOWN_FLAG);
+  }
 
   const asyncHint =
     toBool(pickField(lowered, ['is_async_batchable', 'async', 'batchable', 'is_batch'])) ||
@@ -167,6 +190,8 @@ function normalizeRecord(rawObj, idx) {
     cache_write_tokens: cacheWriteTokens,
     output_tokens: outputTokens,
     avg_context_tokens: avgContextTokens,
+    context_size_known: contextSizeKnown,
+    flags,
     is_async_batchable: asyncHint,
   };
 }
