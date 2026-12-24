@@ -100,6 +100,7 @@ function auditUsage(records, pricing, options = {}) {
   const byModel = {};
   const byProvider = {};
   const findings = [];
+  const warnings = [];
   const rowDetails = [];
 
   for (const rec of records) {
@@ -107,6 +108,19 @@ function auditUsage(records, pricing, options = {}) {
     if (!model) {
       unknownModels.add(rec.raw_model || rec.model);
       continue;
+    }
+
+    const rowFlags = Array.isArray(rec.flags) ? [...rec.flags] : [];
+    const contextUnknownFlag = 'context size unknown, long-prompt tier not applied';
+    if (
+      rec.context_size_known === false &&
+      (model.long_context_cliff || Array.isArray(model.prompt_length_tiers)) &&
+      !rowFlags.includes(contextUnknownFlag)
+    ) {
+      rowFlags.push(contextUnknownFlag);
+    }
+    for (const flag of rowFlags) {
+      warnings.push(`${rec.endpoint} (${model.display_name}): ${flag}`);
     }
 
     const base = computeRecordCost(rec, model, { asOfDate });
@@ -183,7 +197,12 @@ function auditUsage(records, pricing, options = {}) {
 
     // Lever 4: Model Right-Sizing / Routing (short-context flagship calls -> balanced tier)
     let rowRoutingSave = 0;
-    if (model.tier === 'flagship' && model.recommended_downgrade_id && rec.avg_context_tokens <= 20000) {
+    if (
+      model.tier === 'flagship' &&
+      model.recommended_downgrade_id &&
+      rec.context_size_known !== false &&
+      rec.avg_context_tokens <= 20000
+    ) {
       const altModel = modelMap.get(model.recommended_downgrade_id);
       if (altModel) {
         const altCost = computeRecordCost(rec, altModel, { asOfDate });
@@ -217,7 +236,12 @@ function auditUsage(records, pricing, options = {}) {
     }
 
     let seqCost;
-    if (model.tier === 'flagship' && model.recommended_downgrade_id && rec.avg_context_tokens <= 20000) {
+    if (
+      model.tier === 'flagship' &&
+      model.recommended_downgrade_id &&
+      rec.context_size_known !== false &&
+      rec.avg_context_tokens <= 20000
+    ) {
       const altModel = modelMap.get(model.recommended_downgrade_id);
       const keepShareCost =
         computeRecordCost(optRec, optModel, {
@@ -273,6 +297,8 @@ function auditUsage(records, pricing, options = {}) {
       model: model.display_name,
       requests: rec.requests,
       avg_context_tokens: rec.avg_context_tokens,
+      context_size_known: rec.context_size_known !== false,
+      flags: rowFlags,
       hit_long_cliff: base.hit_long_cliff,
       current_usd: base.total_usd,
       optimized_usd: Math.min(base.total_usd, seqCost),
@@ -303,6 +329,7 @@ function auditUsage(records, pricing, options = {}) {
     as_of_date: asOfDate,
     records_analyzed: rowDetails.length,
     unknown_models: Array.from(unknownModels),
+    warnings,
     summary: {
       current_spend_usd: round2(currentTotal),
       post_jan12_2027_spend_usd: round2(postJan12Total),
@@ -413,6 +440,14 @@ function formatAuditMarkdown(report) {
   if (report.arbitrage.length > 0) {
     lines.push(``, `## Subscription Credit Arbitrage`, ``);
     report.arbitrage.forEach((a) => lines.push(`- **${a.plan}:** ${a.detail}`));
+  }
+  if (Array.isArray(report.warnings) && report.warnings.length > 0) {
+    lines.push(``, `## Data Quality & Tier Warnings`, ``);
+    report.warnings.forEach((w) => lines.push(`- ${w}`));
+  }
+  if (Array.isArray(report.unknown_models) && report.unknown_models.length > 0) {
+    lines.push(``, `## Unmatched Models`, ``);
+    report.unknown_models.forEach((m) => lines.push(`- ${m}`));
   }
   lines.push(``, `_Generated locally with Passband Labs verified rate cards (https://passband-labs-ai-cost-calculator.vercel.app/). Zero API keys or logs left your machine._`);
   return lines.join('\n');
