@@ -15,10 +15,8 @@ info:
   license:
     name: MIT
 servers:
-  - url: https://passband-labs-ai-cost-calculator.vercel.app
-    description: Production (Vercel)
   - url: http://127.0.0.1:8787
-    description: Local standalone server (`node packages/pricing-api/server.js`)
+    description: Local / self-hosted standalone server (`node packages/pricing-api/server.js`; hosted deployment optional)
 tags:
   - name: System
     description: Service health and discovery

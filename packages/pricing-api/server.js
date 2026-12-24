@@ -26,7 +26,9 @@ const RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 const DEFAULT_FREE_LIMIT = 60;
 const DEFAULT_PRO_LIMIT = 1000;
 const STRIPE_PRO_UPGRADE_URL =
-  process.env.PASSBAND_STRIPE_PRO_URL || 'https://passbandlabs.gumroad.com/l/passband-cost-pro';
+  process.env.PASSBAND_PRO_CHECKOUT_URL ||
+  process.env.PASSBAND_STRIPE_PRO_URL ||
+  'https://passbandlabs.gumroad.com';
 
 function getUpgradePayload(reason, detail) {
   return {
@@ -42,6 +44,10 @@ function getUpgradePayload(reason, detail) {
         'Weekly verified Monday COB rate-card diff alerts across OpenAI, Anthropic, Gemini, xAI & OpenRouter',
       ],
       checkout_url: STRIPE_PRO_UPGRADE_URL,
+      checkout_status:
+        process.env.PASSBAND_PRO_CHECKOUT_URL || process.env.PASSBAND_STRIPE_PRO_URL
+          ? 'live'
+          : 'storefront_pending_pro_listing',
       how_to_authenticate: [
         'Authorization: Bearer <your_passband_pro_key>',
         'X-API-Key: <your_passband_pro_key>',

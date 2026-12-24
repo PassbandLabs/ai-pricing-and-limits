@@ -120,7 +120,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Passband AI Cost Guardrail
-        uses: passband-labs/passband-labs@v1
+        uses: PassbandLabs/ai-pricing-and-limits@v1
         with:
           budget-file: passband.budget.json
 ```
@@ -131,19 +131,22 @@ jobs:
 - Any engineer introduces an unapproved model outside `allowed_models`.
 - **Non-blocking warnings (`::warning::`)** alert reviewers whenever an upcoming pricing change (e.g., Jan 12, 2027 Gemini 1.25x cache write, Dec 31, 2026 OpenRouter Mistral promo end) falls within 30 days.
 
-### Optional: Hosted API & Slack/Discord Webhooks (Passband Cost Pro — $49/mo)
+### Optional: Local / Self-Hosted API & Slack/Discord Webhooks (`packages/pricing-api`)
 
-If you manage multiple repositories or want Monday COB rate-card diffs pushed directly to `#ai-finops` in Slack or Discord without managing GitHub schedules:
+If you manage multiple repositories or want Monday COB rate-card diffs formatted for `#ai-finops` in Slack or Discord without managing GitHub schedules, start the included zero-dependency API server locally (`npm run start:api`, port `8787`):
 
 ```bash
-# Run hosted CI guardrail via API
-curl -sS -X POST https://passband-labs-ai-cost-calculator.vercel.app/api/v1/ci-check \
+# Start the self-hosted API server (port 8787)
+npm run start:api
+
+# Run CI guardrail via local/self-hosted API
+curl -sS -X POST http://127.0.0.1:8787/api/v1/ci-check \
   -H "Authorization: Bearer $PASSBAND_PRO_KEY" \
   -H "Content-Type: application/json" \
   --data @passband.budget.json
 
 # Preview Slack Block Kit, Discord Embed, and HMAC-SHA256 signed webhook payloads
-curl -sS -X POST https://passband-labs-ai-cost-calculator.vercel.app/api/v1/webhook-preview \
+curl -sS -X POST http://127.0.0.1:8787/api/v1/webhook-preview \
   -H "X-API-Key: $PASSBAND_PRO_KEY" \
   -H "Content-Type: application/json" \
   -d '{"mode":"catalysts","days":45,"provider":"google-gemini"}'
@@ -220,4 +223,4 @@ Use these verified December 2026 facts during quarterly SaaS & API vendor review
 
 ---
 
-*Need hands-on engineering execution for an AI bill above $15,000/mo? See [`offers/high-ticket-audit-sow.md`](../high-ticket-audit-sow.md) for the 5-day Done-With-You AI FinOps Audit with a 2x ROI Guarantee.*
+*Need hands-on engineering execution for an AI bill above $15,000/mo? See [`offers/high-ticket-audit-sow.md`](../high-ticket-audit-sow.md) for the 5-day Done-With-You AI FinOps Audit.*

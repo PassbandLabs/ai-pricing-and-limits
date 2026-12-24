@@ -1,5 +1,5 @@
 # Passband Labs — Done-With-You AI FinOps Audit
-## Executive Scope of Work (SOW) & 2x ROI Guarantee
+## Executive Scope of Work (SOW)
 
 **Provider:** Passband Labs (`passband-labs-ai-cost-calculator.vercel.app`)  
 **Client:** `[Client Company Name]`  
@@ -36,11 +36,11 @@
 
 ---
 
-### 4. The Passband 2x ROI Guarantee
+### 4. Savings Target & Engagement Deliverables
 
-> **Hard ROI Commitment:** Passband Labs guarantees that our written FinOps Audit Blueprint will identify at least **2x the engagement fee** in concrete, annualized, non-double-counted LLM cost savings (`>= $3,000/yr` on Growth; `>= $7,000/yr` on Scale) calculated against verified provider rate cards—without requiring degradation of user-facing model quality or latency SLAs.
+> **Scope & Benchmark:** Passband Labs structures every FinOps Audit Blueprint to identify concrete, annualized, non-double-counted LLM optimization opportunities across the 5 core levers calculated against verified provider rate cards—without requiring degradation of user-facing model quality or latency SLAs.
 >
-> If we do not meet this 2x threshold at the Day 5 Executive Readout, **100% of the audit fee is refunded within 5 business days** (or waived in full before final invoice).
+> All findings, unit-economics assumptions, and PR-ready CI guardrails are walked through with your engineering and finance stakeholders at the Day 5 Executive Readout. Any custom commercial guarantee or refund terms must be explicitly approved and appended in writing prior to SOW execution.
 
 ---
 

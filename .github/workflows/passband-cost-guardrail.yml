@@ -19,6 +19,6 @@ jobs:
         with:
           node-version: '20'
       - name: Run Passband AI Cost Guardrail
-        uses: PassbandLabs/passband-ai-pricing@v1
+        uses: PassbandLabs/ai-pricing-and-limits@v1
         with:
           budget-file: passband.budget.json

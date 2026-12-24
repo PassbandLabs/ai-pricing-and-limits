@@ -53,11 +53,11 @@ If your team spends just `$2,000/mo` on LLM APIs, eliminating a single uncached 
 > 3. Run `node packages/passband-cost/bin/passband-cost.js audit your-usage.csv` locally.
 > 4. Copy the matching budget template from `budgets/` to `passband.budget.json` and enable the GitHub Action.
 >
-> Want weekly Monday COB rate-card diffs delivered to Slack/Discord + hosted CI Guardrail API access? Upgrade anytime to **Passband Cost Pro ($49/mo)**.
+> Want automated weekly Monday rate-card diffs for Slack/Discord? See the self-hosted `packages/pricing-api` server (`npm run start:api`) included in the repository.
 
 ---
 
-# PRODUCT 2: $49/mo Subscription — Passband Cost Pro (Hosted CI Guardrail + Weekly Diff Webhooks)
+# PRODUCT 2: $49/mo Subscription — Passband Cost Pro [DRAFT — Pending Live Checkout & Hosted API Deploy]
 
 ## Listing Title
 **Passband Cost Pro — Hosted AI Pricing-Diff API, CI Guardrail & Slack/Discord Webhooks**
@@ -91,10 +91,13 @@ Passband Cost Pro connects your engineering org directly to our verified Monday 
 | Slack Block Kit / Discord / HMAC Webhook Engine | — | **Full Access** |
 | Weekly Verified Monday Rate-Card Diff Alerts | — | **Included** |
 
-## Developer Quickstart Snippet (For Product Page)
+## Developer Quickstart Snippet (Local / Self-Hosted Server via `npm run start:api`)
 ```bash
-# Authenticate with your Pro key via Bearer token or X-API-Key
-curl -sS -X POST https://passband-labs-ai-cost-calculator.vercel.app/api/v1/webhook-preview \
+# Start local/self-hosted server on port 8787
+npm run start:api
+
+# Authenticate with your configured key via Bearer token or X-API-Key
+curl -sS -X POST http://127.0.0.1:8787/api/v1/webhook-preview \
   -H "Authorization: Bearer pb_pro_xxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{"mode":"catalysts","days":45}'
