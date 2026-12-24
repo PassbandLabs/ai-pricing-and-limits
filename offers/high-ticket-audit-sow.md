@@ -15,8 +15,6 @@
 | **Growth Team Audit** | `$15,000 – $35,000 / mo` | **`$1,500`** | Up to 10 production workloads, full 5-lever FinOps audit, Jan 12 Gemini cache-write remediation plan, 1 repository CI Cost Guardrail PR, and CFO/CTO executive readout. |
 | **Scale / Enterprise Audit** | `$35,000+ / mo` | **`$3,500`** | Up to 30 production workloads across multi-provider stacks, custom shadow-routing benchmark plan, up to 3 repository CI Guardrail PRs, Slack/Discord pricing-diff webhook setup (includes 6 months Passband Cost Pro), and vendor negotiation brief. |
 
-*Note: Any prior purchase of the $79 Team Starter Pack is credited 100% toward either tier.*
-
 ---
 
 ### 2. Zero-Data-Exfiltration Security Posture

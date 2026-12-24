@@ -1,8 +1,8 @@
 # Passband Labs — Team AI Spend Audit & CI Guardrail Starter Pack ($79)
 
-**Master Operating Guide | Rate-Card Verified: December 21, 2026**
+**Master Operating Guide | Rate-Card Verified: December 24, 2026**
 
-Cut **25%–55%** from your team's monthly LLM API bill in **30 minutes**—without sending API keys, prompt text, or customer PII outside your network—and lock those savings permanently into GitHub Actions CI so runaway prompts never hit production.
+Audit your team's monthly LLM API bill locally in **30 minutes**—without sending API keys, prompt text, or customer PII outside your network—and enforce budget and context-cliff guardrails in GitHub Actions CI before expensive prompt changes merge.
 
 ---
 
@@ -12,10 +12,10 @@ Cut **25%–55%** from your team's monthly LLM API bill in **30 minutes**—with
 2. **3 Production-Validated `passband.budget.json` Templates** (`budgets/`):
    - [`budgets/startup-5k.budget.json`](./budgets/startup-5k.budget.json) — **$5,000/mo cap** (baseline projection: `$3,415.85/mo` across 5 workloads)
    - [`budgets/agency-15k.budget.json`](./budgets/agency-15k.budget.json) — **$15,000/mo cap** (baseline projection: `$12,732.19/mo` across 6 multi-client workloads)
-   - [`budgets/enterprise-50k.budget.json`](./budgets/enterprise-50k.budget.json) — **$50,000/mo cap** (baseline projection: `$36,728.75/mo` across 7 enterprise workloads)
+   - [`budgets/enterprise-50k.budget.json`](./budgets/enterprise-50k.budget.json) — **$50,000/mo cap** (baseline projection: `$35,352.10/mo` across 7 enterprise workloads)
 3. **Local Zero-Telemetry FinOps Engine** (`packages/passband-cost/`) — Node.js CLI with zero external dependencies, deterministic rate-card math, and GitHub Actions PR annotations.
 
-> **Data Accuracy Notice:** OpenAI (`gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6-luna`), Google Gemini 4 (`carbon`, `neon`, `helium`, `hydrogen`), xAI (`grok-4.7`), OpenRouter (`mistral-5-flash`, `intellect-4`), and Claude Max/Ultra included API credit tiers are verified against provider rate cards as of **December 21, 2026**. Anthropic API per-token rates (`claude-opus-5.5`, `claude-sonnet-5.5`, `claude-haiku-5.5`) are labeled as reference benchmarks in `data/pricing.json`—confirm against `claude.com/pricing` before signing multi-year commitments.
+> **Data Accuracy Notice:** Anthropic API per-token rates (`claude-fable-5.2`, `claude-opus-5.6`, `claude-sonnet-5.6`, `claude-haiku-5.5` <=100K and >100K tiers, `claude-opus-5.5`, `claude-sonnet-5.5`) and Cursor / Grok Build (The X Subscription) plans are verified against official provider documentation (`platform.claude.com/docs/en/about-claude/pricing`, `docs.grok.com/x-subscription/pricing`, `docs.grok.com/build/agents-window/account/teams/pricing`) as of **December 24, 2026**. OpenAI (`gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6-luna`), Google Gemini 4 (`carbon`, `neon`, `helium`, `hydrogen`), xAI (`grok-4.7`), OpenRouter (`mistral-5-flash`, `intellect-4`), and Claude Max/Ultra included API credit tiers were verified **December 21, 2026**.
 
 ---
 
@@ -57,7 +57,7 @@ Passband evaluates **5 non-double-counted savings levers** sequentially:
 1. **Long-Context Cliff Avoidance (`>272K` tokens):** GPT-6.3 Astra and GPT-6.2 Sol jump to **2x input / 1.5x output** on requests strictly exceeding 272,000 tokens (`$8 -> $16/1M` input and `$40 -> $60/1M` output on Astra). Chunking, sliding windows, or RAG retrieval below 272K eliminates this penalty immediately.
 2. **Async Batch / Flex Migration (50% Off):** Any endpoint tagged `is_async_batchable=true` (or named `nightly`, `batch`, `eval`, `bulk`, `offline`, `extract`, `audit`, `backfill`, `review`, `pipeline`) qualifies for **50% off** on OpenAI, Google Gemini, Anthropic, and xAI.
 3. **Prompt Caching Optimization (90%–95% Off Reads):** Flags prompts `>= 4,000` tokens with cache hit rates below 65%, modeling realistic 15% write maintenance overhead **and** post-Jan 12, 2027 Gemini 1.25x write pricing so savings are never overstated.
-4. **Model Right-Sizing / Tier Routing:** Identifies short-context (`<= 20,000` tokens) flagship calls (`gpt-6.3-astra`, `gemini-4-carbon`, `claude-opus-5.5`) where routing 70% of traffic to balanced-tier models (`gpt-6.2-sol`, `gemini-4-neon`, `claude-sonnet-5.5`) preserves quality at 25%–75% lower cost.
+4. **Model Right-Sizing / Tier Routing:** Identifies short-context (`<= 20,000` tokens) flagship calls (`gpt-6.3-astra`, `gemini-4-carbon`, `claude-fable-5.2`, `claude-opus-5.6`, `claude-opus-5.5`) where routing 70% of traffic to balanced-tier models (`gpt-6.2-sol`, `gemini-4-neon`, `claude-sonnet-5.6`, `claude-sonnet-5.5`) lowers per-token spend when flagship capability is unnecessary.
 5. **Subscription Credit Arbitrage:** Flags direct API spend that exceeds included monthly API credits on builder/team seats (see Part 5).
 
 ### Minute 18–25: Run the Jan 12, 2027 Gemini Cache-Write Stress Test
@@ -156,13 +156,13 @@ curl -sS -X POST http://127.0.0.1:8787/api/v1/webhook-preview \
 
 ## Part 3: Budget Template Reference Matrix
 
-All three templates in `budgets/` are pre-validated against `packages/passband-cost/ci-guardrail.js` (as of `2026-12-22`):
+All three templates in `budgets/` are pre-validated against `packages/passband-cost/ci-guardrail.js` (as of `2026-12-24`):
 
 | Template | Monthly Cap | Projected Spend | Post-Jan 12, 2027 | Headroom | Best For |
 | :--- | ---: | ---: | ---: | ---: | :--- |
 | `startup-5k.budget.json` | `$5,000.00` | `$3,415.85` | `$3,526.55` (`+$110.70`) | `31.7%` | Seed–Series A SaaS & AI apps |
 | `agency-15k.budget.json` | `$15,000.00` | `$12,732.19` | `$13,045.39` (`+$313.20`) | `15.1%` | Multi-client AI studios & dev shops |
-| `enterprise-50k.budget.json` | `$50,000.00` | `$36,728.75` | `$37,616.38` (`+$887.63`) | `26.5%` | Multi-team production AI platforms |
+| `enterprise-50k.budget.json` | `$50,000.00` | `$35,352.10` | `$36,239.73` (`+$887.63`) | `29.3%` | Multi-team production AI platforms |
 
 ---
 
@@ -172,7 +172,7 @@ Paste the numbers from `audit-report.md` into the template below for leadership 
 
 ```markdown
 # AI Infrastructure FinOps Brief — [Company Name]
-**Prepared:** [Date] | **Audit Period:** Last 30 Days | **Rate Cards:** Passband Labs Verified (Dec 21, 2026)
+**Prepared:** [Date] | **Audit Period:** Last 30 Days | **Rate Cards:** Passband Labs Verified (Dec 24, 2026)
 
 ## Executive Summary
 - **Current Annualized LLM Run-Rate:** $[current_spend * 12]/yr ($[current_spend]/mo)
@@ -217,7 +217,7 @@ Use these verified December 2026 facts during quarterly SaaS & API vendor review
 - [ ] **Feb 28, 2027 — OpenAI GPT-6.2 Sol Ultrafast Promo Ends:** Standard Priority/Fast mode is `2.0x`; reserve Fast mode strictly for interactive P99 latency paths.
 
 ### 3. Enterprise Volume & Committed-Use Negotiation Playbook ($15K+/mo Spend)
-- [ ] **Never negotiate on gross spend before auditing:** Cut 30%–45% via Batch, Caching, and Cliff elimination *first*, then negotiate committed spend discounts on the **clean baseline** so you don't over-commit to wasted tokens.
+- [ ] **Never negotiate on gross spend before auditing:** Eliminate avoidable waste via Batch, Caching, and Cliff elimination *first*, then negotiate committed spend discounts on the **clean baseline** so you don't over-commit to wasted tokens.
 - [ ] **Ask for Provisioned Throughput / Committed Spend Rebates at `$15K+/mo`:** Request tiered discounts (typically 10%–20% on 12-month commits) plus dedicated TPM/RPM quota guarantees and waived data-egress/grounding overages (note Google Search grounding is `$14/1K` queries after 5,000 free/mo).
 - [ ] **Maintain a dual-provider fallback benchmark:** Keep at least one balanced-tier model from a second provider (`gpt-6.2-sol` <-> `gemini-4-neon` <-> `grok-4.7`) in `allowed_models` so account reps know you can shift 60%+ of volume in a single PR.
 
