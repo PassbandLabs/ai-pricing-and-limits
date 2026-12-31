@@ -159,7 +159,7 @@ test('9. Dec 24 verified Anthropic API & Cursor/Grok Build rates are synced acro
   assert(!subById.has('cursor-pro'), 'Unverified cursor-pro must be replaced by cursor-pro-legacy');
 
   const rootPricing = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pricing.json'), 'utf8'));
-  assert.strictEqual(rootPricing.updated_at, '2026-12-24');
+  assert.strictEqual(rootPricing.updated_at, '2026-12-28');
   const anth = rootPricing.providers.find((p) => p.id === 'anthropic');
   assert.strictEqual(anth.api_models.length, 7);
   const cur = rootPricing.providers.find((p) => p.id === 'cursor');
