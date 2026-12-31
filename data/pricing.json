@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-28",
   "maintainer": "Passband Labs",
   "currency": "USD",
   "token_price_unit": "per_1m_tokens",
@@ -107,7 +107,34 @@
           "verification": "verified"
         }
       ],
-      "deltas": []
+      "deltas": [
+        {
+          "id": "chatgpt-business-fast-mode-promo",
+          "status": "scheduled",
+          "effective_through": "2026-12-31",
+          "summary": "ChatGPT Business Fast-mode promo ends 2026-12-31; 2x rate applies after.",
+          "source": "https://learn.chatgpt.com/docs/pricing",
+          "verification": "verified"
+        },
+        {
+          "id": "openai-sites-overages",
+          "status": "scheduled",
+          "effective_on": "2027-02-01",
+          "summary": "OpenAI Sites hosting remains free through 2027-01-31; usage is shown starting 2027-01-01 and metered overages above monthly allowances are billed from 2027-02-01.",
+          "source": "https://learn.chatgpt.com/docs/pricing",
+          "verification": "verified"
+        },
+        {
+          "id": "openai-ultrafast-promo",
+          "status": "scheduled",
+          "effective_through": "2027-02-28",
+          "effective_on": "2027-03-01",
+          "multiplier": 6,
+          "summary": "GPT-6.2 Astra and Sol Ultrafast 3x Standard promo ends 2027-02-28; 6x Standard applies starting 2027-03-01.",
+          "source": "https://developers.openai.com/api/docs/pricing",
+          "verification": "verified"
+        }
+      ]
     },
     {
       "id": "anthropic",
@@ -120,6 +147,10 @@
         {
           "url": "https://claude.com/pricing",
           "covers": ["consumer", "limits"]
+        },
+        {
+          "url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+          "covers": ["api"]
         }
       ],
       "consumer_plans": [
@@ -200,7 +231,7 @@
           "fast_input_usd_per_1m": 8,
           "fast_output_usd_per_1m": 40,
           "verification": "verified",
-          "last_verified": "2026-12-24"
+          "last_verified": "2026-12-28"
         },
         {
           "id": "claude-sonnet-5.6",
@@ -211,7 +242,7 @@
           "cache_write_1h_usd_per_1m": 4,
           "cache_hit_usd_per_1m": 0.1,
           "verification": "verified",
-          "last_verified": "2026-12-24"
+          "last_verified": "2026-12-28"
         },
         {
           "id": "claude-haiku-5.5",
@@ -312,7 +343,7 @@
         }
       ],
       "deltas": [],
-      "notes": "API rates verified 2026-12-24 against platform.claude.com/docs/en/about-claude/pricing. Legacy models (prior generations): Opus 4.1/4 $15/$75; Opus 5/4.8/4.7/4.6/4.5 $5/$25; Sonnet 4.6/4.5/4 $3/$15; Sonnet 5 $2/$10; Haiku 4.5 $1/$5. Max and Ultra include monthly API credits on the consumer plans above."
+      "notes": "API rates verified 2026-12-24 against platform.claude.com/docs/en/about-claude/pricing; Opus 5.6 ($4/$20, cache read $0.20, 5m write $5, 1h write $8) and Sonnet 5.6 ($2/$10) confirmed 2026-12-28 against platform.claude.com/docs/en/models/opus-5-6/overview. Legacy models (prior generations): Opus 4.1/4 $15/$75; Opus 5/4.8/4.7/4.6/4.5 $5/$25; Sonnet 4.6/4.5/4 $3/$15; Sonnet 5 $2/$10; Haiku 4.5 $1/$5. Max and Ultra include monthly API credits on the consumer plans above."
     },
     {
       "id": "google",
@@ -351,6 +382,13 @@
           "name": "Hydrogen",
           "input_usd_per_1m": 1.5,
           "output_usd_per_1m": 7.5,
+          "verification": "verified"
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "name": "Gemini 3.8 Flash",
+          "input_usd_per_1m": 0.75,
+          "output_usd_per_1m": 3.75,
           "verification": "verified"
         }
       ],
@@ -398,6 +436,16 @@
           "multiplier": 1.25,
           "applies_to": ["cache_write"],
           "summary": "Cache writes are priced at 1.25x starting 2027-01-12.",
+          "verification": "verified"
+        },
+        {
+          "id": "gemini-3.8-flash-price-increase",
+          "status": "scheduled",
+          "effective_through": "2026-12-31",
+          "effective_on": "2027-01-01",
+          "multiplier": 2,
+          "summary": "Gemini 3.8 Flash input and output prices double starting 2027-01-01: $0.75 / $3.75 through 2026-12-31, then $1.50 / $7.50 per 1M tokens. Context caching rises from $0.075 to $0.15 per 1M tokens, and cache storage from $0.50 to $1.00 per 1M tokens per hour.",
+          "source": "https://ai.google.dev/gemini-api/docs/pricing",
           "verification": "verified"
         }
       ],
@@ -653,7 +701,7 @@
       "limits": {},
       "modifiers": [],
       "deltas": [],
-      "notes": "Verified 2026-12-24. New self-serve plans are The X Subscription (Grok Build): Free $0, Plus $8/mo ($80/yr), Premium $30/mo ($300/yr), Super $100/mo ($1,000/yr), Ultra $200/mo ($2,000/yr); Teams $30/$100/$200 per seat/mo monthly only. Legacy Cursor plans remain for existing customers only."
+      "notes": "Verified 2026-12-24; unified consumer tiers ($0/$8/$30/$100/$200) re-checked 2026-12-28. New self-serve plans are The X Subscription (Grok Build): Free $0, Plus $8/mo ($80/yr), Premium $30/mo ($300/yr), Super $100/mo ($1,000/yr), Ultra $200/mo ($2,000/yr); Teams $30/$100/$200 per seat/mo monthly only. Legacy Cursor plans remain for existing customers only."
     },
     {
       "id": "github-copilot",
@@ -767,6 +815,10 @@
         {
           "url": "https://openrouter.ai/models",
           "covers": ["api"]
+        },
+        {
+          "url": "https://openrouter.ai/pricing",
+          "covers": ["api", "fees"]
         }
       ],
       "consumer_plans": [
@@ -806,9 +858,35 @@
       ],
       "other_rates": [],
       "limits": {},
-      "modifiers": [],
+      "modifiers": [
+        {
+          "id": "token-markup",
+          "label": "Token markup",
+          "multiplier": 1,
+          "note": "No token markup; model inference bills at provider list price.",
+          "verification": "verified"
+        },
+        {
+          "id": "credit-purchase-fee-standard",
+          "label": "Credit purchase fee (Standard)",
+          "note": "5.5% fee charged at credit purchase on Standard.",
+          "verification": "verified"
+        },
+        {
+          "id": "credit-purchase-fee-business",
+          "label": "Credit purchase fee (Business)",
+          "note": "8% fee charged at credit purchase on Business.",
+          "verification": "verified"
+        },
+        {
+          "id": "byok-fee",
+          "label": "BYOK fee",
+          "note": "BYOK includes $25,000/month of list-price inference with no fee, then 5% applies.",
+          "verification": "verified"
+        }
+      ],
       "deltas": [],
-      "notes": "Rates are pay-as-you-go pass-through benchmarks from the model catalog. They are not a complete price list and not a separate OpenRouter fee schedule. Gemini Helium is listed at the same $1.50 / $7.50 per 1M rate as Helium under Google Gemini."
+      "notes": "Verified 2026-12-28 against https://openrouter.ai/pricing: no token markup (provider list price), 5.5% Standard / 8% Business credit-purchase fee charged at credit purchase, and BYOK $25,000/month list-price inference with no fee then 5%. API model rates above are pay-as-you-go pass-through benchmarks from the model catalog, not a complete price list. Gemini Helium is listed at the same $1.50 / $7.50 per 1M rate as Helium under Google Gemini."
     }
   ]
 }
